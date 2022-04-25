@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ZooSeeker</string>
+    <string name="add_exhibit_title">Add Exhibit</string>
+    <string name="plan_title">Plan</string>
+    <string name="directions_title">Directions</string>
+    <string name="search_hint">Search for exhibits</string>
+   </resources>
