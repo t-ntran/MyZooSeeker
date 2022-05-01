@@ -4,22 +4,21 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
 
 public class AddExhibitFragment extends Fragment {
-    ArrayAdapter<String> adapter;
-    AutoCompleteTextView searchBox;
-
-
-    private static final ArrayList<String> ANIMALS = new ArrayList<> (
-        Arrays.asList("Baboon", "Badger", "Bat", "Bear", "Beetle", "Black bear", "Orangutan", "Polar bear")
-    );
+    private AutoCompleteAdapter autoCompleteAdapter;
+    private View view;
+    private ZooDataAdapter adapter;
+    private AutoCompleteTextView searchBox;
+    private ZooDataViewModel viewModel;
+    private static ArrayList<String> ANIMALS;
 
     public AddExhibitFragment() {
         // Required empty public constructor
@@ -28,19 +27,26 @@ public class AddExhibitFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        adapter = new ZooDataAdapter();
+        adapter.setHasStableIds(true);
+
+        viewModel = new ViewModelProvider(this)
+                .get(ZooDataViewModel.class);
+    }
+
+    private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
+        adapter.setZooData(vertexInfoList);
+        ANIMALS = adapter.getAnimals();
+        autoCompleteAdapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, ANIMALS);
+        searchBox = view.findViewById(R.id.search_box);
+        searchBox.setAdapter(autoCompleteAdapter);
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_add_exhibit, container, false);
-
-        adapter = new ArrayAdapter<>(view.getContext(), R.layout.layout_item_autocomplete, R.id.autocomplete_text, ANIMALS);
-        AutoCompleteAdapter adapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, ANIMALS);
-        searchBox = view.findViewById(R.id.search_box);
-        searchBox.setAdapter(adapter);
-
+        view = inflater.inflate(R.layout.fragment_add_exhibit, container, false);
+        viewModel.getZooData().observe(getViewLifecycleOwner(), this::setZooData);
         return view;
     }
 }

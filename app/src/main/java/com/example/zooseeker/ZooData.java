@@ -15,18 +15,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 
 public class ZooData {
-
-
     @Entity(tableName = "vertex_info")
     public static class VertexInfo {
-        public static enum Kind {
+        public enum Kind {
             // The SerializedName annotation tells GSON how to convert
             // from the strings in our JSON to this Enum.
             @SerializedName("gate") GATE,
@@ -42,6 +36,8 @@ public class ZooData {
         @NonNull
         public Kind kind;
         public String name;
+
+        //public boolean planned = false;
         //public List<String> tags;
 
         @Override
@@ -53,7 +49,6 @@ public class ZooData {
                     '}';
         }
     }
-
 
     public static class EdgeInfo {
         public String id;
