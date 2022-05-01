@@ -16,6 +16,7 @@ public class AddExhibitFragment extends Fragment {
     ArrayAdapter<String> adapter;
     AutoCompleteTextView searchBox;
 
+
     private static final ArrayList<String> ANIMALS = new ArrayList<> (
         Arrays.asList("Baboon", "Badger", "Bat", "Bear", "Beetle", "Black bear", "Orangutan", "Polar bear")
     );

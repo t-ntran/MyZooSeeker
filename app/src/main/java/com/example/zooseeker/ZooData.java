@@ -1,19 +1,30 @@
 package com.example.zooseeker;
 
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 
 public class ZooData {
+
+
+    @Entity(tableName = "vertex_info")
     public static class VertexInfo {
         public static enum Kind {
             // The SerializedName annotation tells GSON how to convert
@@ -23,37 +34,44 @@ public class ZooData {
             @SerializedName("intersection") INTERSECTION
         }
 
+        @PrimaryKey(autoGenerate = true)
+        public long lid;
+        @NonNull
         public String id;
+
+        @NonNull
         public Kind kind;
         public String name;
-        public List<String> tags;
+        //public List<String> tags;
+
+        @Override
+        public String toString() {
+            return "ZooDataItem{" +
+                    "id=" + id +
+                    ", kind='" + kind + '\'' +
+            ", name=" + name +
+                    '}';
+        }
     }
+
 
     public static class EdgeInfo {
         public String id;
         public String street;
     }
 
-    public static Map<String, VertexInfo> loadVertexInfoJSON(String path) {
-        InputStream inputStream = App.class.getClassLoader().getResourceAsStream(path);
-        Reader reader = new InputStreamReader(inputStream);
-
-        Gson gson = new Gson();
-        Type type = new TypeToken<List<ZooData.VertexInfo>>(){}.getType();
-        List<ZooData.VertexInfo> zooData = gson.fromJson(reader, type);
-
-        // This code is equivalent to:
-        //
-        // Map<String, ZooData.VertexInfo> indexedZooData = new HashMap();
-        // for (ZooData.VertexInfo datum : zooData) {
-        //   indexedZooData[datum.id] = datum;
-        // }
-        //
-        Map<String, ZooData.VertexInfo> indexedZooData = zooData
-                .stream()
-                .collect(Collectors.toMap(v -> v.id, datum -> datum));
-
-        return indexedZooData;
+    public static List<VertexInfo> loadVertexInfoJSON(Context context, String path) {
+        try{
+            InputStream input = context.getAssets().open(path);
+            Reader reader = new InputStreamReader(input);
+            Gson gson = new Gson();
+            Type type = new TypeToken<List<ZooData.VertexInfo>>(){}.getType();
+            List<ZooData.VertexInfo> zooData = gson.fromJson(reader, type);
+            return zooData;
+        } catch (IOException e){
+            e.printStackTrace();
+            return null;
+        }
     }
 
     /*
