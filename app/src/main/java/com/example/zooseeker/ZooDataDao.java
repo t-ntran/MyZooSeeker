@@ -20,8 +20,8 @@ public interface ZooDataDao {
     //@Query("SELECT zooData.vertexInfo.name + 1 FROM zoo_data ORDER BY `name` DESC LIMIT 1")
     //int getOrderForAppend();
 
-    @Query("SELECT * FROM vertex_info WHERE `id`=:id")
-    ZooData.VertexInfo get(long id);
+    @Query("SELECT * FROM vertex_info WHERE `lid`=:lid")
+    ZooData.VertexInfo get(long lid);
 
     @Query("SELECT * FROM vertex_info ORDER BY name")
     List<ZooData.VertexInfo> getAll();

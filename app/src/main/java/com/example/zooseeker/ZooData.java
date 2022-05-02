@@ -18,8 +18,15 @@ import java.lang.reflect.Type;
 import java.util.List;
 
 public class ZooData {
+
+
     @Entity(tableName = "vertex_info")
     public static class VertexInfo {
+        public VertexInfo(String id, Kind kind, String name) {
+            this.id = id;
+            this.kind = kind;
+            this.name = name;
+        }
         public enum Kind {
             // The SerializedName annotation tells GSON how to convert
             // from the strings in our JSON to this Enum.
@@ -49,6 +56,7 @@ public class ZooData {
                     '}';
         }
     }
+
 
     public static class EdgeInfo {
         public String id;
