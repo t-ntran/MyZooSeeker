@@ -18,16 +18,17 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
     private Consumer<ZooData.VertexInfo> onCheckBoxClicked;
     private BiConsumer<ZooData.VertexInfo, String> onTextEditedHandler;
     private Consumer<ZooData.VertexInfo> onDeletedBoxClicked;
-    private ArrayList<String> ANIMALS;
+    private ArrayList<ZooData.VertexInfo> exhibits;
 
     public void setZooData(List<ZooData.VertexInfo> newZooData) {
         this.zooData.clear();
         this.zooData = newZooData;
-        this.ANIMALS = new ArrayList<>();
+        this.exhibits = new ArrayList<>();
 
         for (int i = 0; i < this.zooData.size(); i++) {
-            if (this.zooData.get(i).kind.toString().equals("EXHIBIT"))
-                this.ANIMALS.add(this.zooData.get(i).name);
+            ZooData.VertexInfo vertexInfo = this.zooData.get(i);
+            if (vertexInfo.kind.toString().equals("EXHIBIT"))
+                this.exhibits.add(vertexInfo);
         }
 
         // I kept getting an annoying warning regarding this line,
@@ -44,8 +45,8 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         this.onTextEditedHandler = onTextEdited;
     }
 
-    public ArrayList<String> getAnimals() {
-        return this.ANIMALS;
+    public ArrayList<ZooData.VertexInfo> getExhibits() {
+        return this.exhibits;
     }
 
     /*

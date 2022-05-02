@@ -1,7 +1,6 @@
 package com.example.zooseeker;
 
 import android.content.Context;
-import android.graphics.Rect;
 import android.util.AttributeSet;
 
 public class InstantAutoComplete extends androidx.appcompat.widget.AppCompatAutoCompleteTextView {
@@ -21,12 +20,5 @@ public class InstantAutoComplete extends androidx.appcompat.widget.AppCompatAuto
     @Override
     public boolean enoughToFilter() {
         return true;
-    }
-
-    @Override
-    protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
-        super.onFocusChanged(focused, direction, previouslyFocusedRect);
-        if (focused)
-            performFiltering(getText(), 0);
     }
 }

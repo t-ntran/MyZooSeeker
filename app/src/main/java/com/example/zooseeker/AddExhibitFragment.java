@@ -17,7 +17,7 @@ public class AddExhibitFragment extends Fragment {
     private ZooDataAdapter adapter;
     private InstantAutoComplete searchBox;
     private ZooDataViewModel viewModel;
-    private static ArrayList<String> ANIMALS;
+    private static ArrayList<ZooData.VertexInfo> exhibits;
 
     public AddExhibitFragment() {
         // Required empty public constructor
@@ -34,10 +34,22 @@ public class AddExhibitFragment extends Fragment {
 
     private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
         adapter.setZooData(vertexInfoList);
-        ANIMALS = adapter.getAnimals();
-        autoCompleteAdapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, ANIMALS);
+        exhibits = adapter.getExhibits();
+
+        ArrayList<String> namesList = new ArrayList<>();
+
+        for (int i = 0; i < exhibits.size(); i++)
+            namesList.add(exhibits.get(i).name);
+
+        autoCompleteAdapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, exhibits, namesList);
         searchBox = view.findViewById(R.id.search_box);
         searchBox.setAdapter(autoCompleteAdapter);
+
+        searchBox.setOnFocusChangeListener((View view, boolean focused) -> {
+            if (focused)
+                searchBox.showDropDown();
+        });
+
         searchBox.setOnClickListener((View view) -> searchBox.showDropDown());
     }
 
