@@ -1,10 +1,5 @@
 package com.example.zooseeker;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-
 import android.content.Context;
 
 import androidx.room.Room;
@@ -16,7 +11,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.IOException;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 @RunWith(AndroidJUnit4.class)
 public class ZooDatabaseTest {
@@ -33,32 +29,33 @@ public class ZooDatabaseTest {
     }
 
     @After
-    public void closeDb() throws IOException {
+    public void closeDb() {
         db.close();
     }
 
     @Test
     public void testInsert() {
-        ZooData.VertexInfo item1 = new ZooData.VertexInfo("Polar_id", ZooData.VertexInfo.Kind.EXHIBIT, "Polar bear");
-        ZooData.VertexInfo item2 = new ZooData.VertexInfo("elephant_odyssey", ZooData.VertexInfo.Kind.EXHIBIT, "Elephant Odyssey");
+        ZooData.VertexInfo insertedItem1 = new ZooData.VertexInfo("Polar_id", ZooData.VertexInfo.Kind.EXHIBIT, "Polar bear");
+        ZooData.VertexInfo insertedItem2 = new ZooData.VertexInfo("elephant_odyssey", ZooData.VertexInfo.Kind.EXHIBIT, "Elephant Odyssey");
 
-        long id1 = dao.insert(item1);
-        long id2 = dao.insert(item2);
+        dao.insert(insertedItem1);
+        dao.insert(insertedItem2);
+
+        ZooData.VertexInfo item1 = dao.get(insertedItem1.id);
+        ZooData.VertexInfo item2 = dao.get(insertedItem2.id);
 
         // Check that these have all been inserted with unique IDs.
-        assertNotEquals(id1, id2);
+        assertNotEquals(item1.id, item2.id);
     }
 
     @Test
     public void testGet() {
         ZooData.VertexInfo insertedItem = new ZooData.VertexInfo("elephant_odyssey", ZooData.VertexInfo.Kind.EXHIBIT, "Elephant Odyssey");
-        long lid = dao.insert(insertedItem);
+        dao.insert(insertedItem);
+        ZooData.VertexInfo item = dao.get(insertedItem.id);
 
-        ZooData.VertexInfo item = dao.get(lid);
-        assertEquals(lid, item.lid);
         assertEquals(insertedItem.id, item.id);
         assertEquals(insertedItem.kind, item.kind);
         assertEquals(insertedItem.name, item.name);
     }
-
 }

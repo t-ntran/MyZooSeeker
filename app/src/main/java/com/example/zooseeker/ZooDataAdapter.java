@@ -1,10 +1,7 @@
 package com.example.zooseeker;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -33,18 +30,21 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
                 this.ANIMALS.add(this.zooData.get(i).name);
         }
 
-        notifyDataSetChanged();
+        // I kept getting an annoying warning regarding this line,
+        // so I commented it out, and this line
+        // appears to be unimportant for now...
+        //notifyDataSetChanged();
     }
 
     public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
         this.onCheckBoxClicked = onCheckBoxClicked;
     }
 
-    public void setOnTextEditedHandler(BiConsumer<ZooData.VertexInfo, String> onTextEdited){
+    public void setOnTextEditedHandler(BiConsumer<ZooData.VertexInfo, String> onTextEdited) {
         this.onTextEditedHandler = onTextEdited;
     }
 
-    public ArrayList<String> getAnimals(){
+    public ArrayList<String> getAnimals() {
         return this.ANIMALS;
     }
 
@@ -74,10 +74,10 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         return zooData.size();
     }
 
-    @Override
+    /*@Override
     public long getItemId(int position) {
         return zooData.get(position).lid;
-    }
+    }*/
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView textView;
@@ -87,7 +87,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             this.textView = itemView.findViewById(R.id.planned_exhibit);
-            this.delete_btn = itemView.findViewById(R.id.deleteTextView);
+            this.delete_btn = itemView.findViewById(R.id.deleteImageView);
 
             this.delete_btn.setOnClickListener(view -> {
                 if (onDeletedBoxClicked == null) return;
@@ -95,19 +95,16 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
             });
         }
 
-        public ZooData.VertexInfo getZooData(){return zooData;}
-        public String getZooDataName(){return zooData.name;}
-        public ZooData.VertexInfo.Kind getZooDataKind(){return zooData.kind;}
-
+        public ZooData.VertexInfo getZooData() { return zooData; }
+        public String getZooDataName() { return zooData.name; }
+        public ZooData.VertexInfo.Kind getZooDataKind() { return zooData.kind; }
 
         public void setZooData(ZooData.VertexInfo zooData) {
             this.zooData = zooData;
             this.textView.setText(zooData.name);
             this.delete_btn.setClickable(true);
-            //if((zooData.kind).equals("exhibit")) {
-            //    ANIMALS.add(zooData.name);
-            //}
-            // CheckBox checkBox = textView.findViewById(R.id.completed);
+
+            //CheckBox checkBox = textView.findViewById(R.id.completed);
             //checkBox.setChecked(todoItem.completed);
         }
     }

@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
 import android.widget.Filter;
 import android.widget.TextView;
 
@@ -27,7 +28,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     private final ListFilter listFilter = new ListFilter();
     private List<String> dataListAllItems;
     private final LayoutInflater inflater;
-    private String searchLowerCase;
+    private String searchLowerCase = "";
 
     public AutoCompleteAdapter(Context context, int resource, ArrayList<String> storeDataLst) {
         super(context, resource, storeDataLst);
@@ -53,18 +54,25 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
     @Override
     public View getView(int position, View view, ViewGroup parent) {
-        if (view == null) {
+        if (view == null)
             view = inflater.inflate(itemLayout, parent, false);
-        }
 
-        TextView strName = view.findViewById(R.id.autocomplete_text);
-        strName.setText(highlight(getItem(position)));
+        TextView textView = view.findViewById(R.id.autocomplete_text);
+        textView.setText(highlight(getItem(position)));
+
+        CheckBox checkBox = view.findViewById(R.id.autocomplete_checkbox);
+
+        view.setOnClickListener((View v) -> checkBox.toggle());
+
         return view;
     }
 
+    /*private void onClickListener(View view) {
+        checkBox.setChecked(true);
+    }*/
+
     public CharSequence highlight(String originalText) {
-        // ignore case and accents
-        // the same thing should have been done for the search text
+        // Ignore case and accents
         String normalizedText = Normalizer
                 .normalize(originalText, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
@@ -72,11 +80,10 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
         int start = normalizedText.indexOf(searchLowerCase);
 
-        if (start < 0) {
+        if (start < 0)
             return originalText;
-        } else {
-            // highlight each appearance in the original text
-            // while searching in normalized text
+        else {
+            // Highlight each appearance in the original text
             Spannable highlighted = new SpannableString(originalText);
 
             int spanStart = Math.min(start, originalText.length());
@@ -105,6 +112,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
             }
             if (search == null || search.length() == 0) {
                 synchronized (lock) {
+                    searchLowerCase = "";
                     results.values = dataListAllItems;
                     results.count = dataListAllItems.size();
                 }
@@ -115,11 +123,10 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
                 for (String dataItem : dataListAllItems) {
                     final String dataLowerCase = dataItem.toLowerCase(Locale.ENGLISH);
-                    if (dataLowerCase.startsWith(searchLowerCase)) {
+                    if (dataLowerCase.startsWith(searchLowerCase))
                         matchValuesStart.add(dataItem);
-                    } else if (dataLowerCase.contains(searchLowerCase)) {
+                    else if (dataLowerCase.contains(searchLowerCase))
                         matchValuesContain.add(dataItem);
-                    }
                 }
 
                 matchValuesStart.addAll(matchValuesContain);
@@ -132,16 +139,15 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         @SuppressWarnings("unchecked")
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
-            if (results.values != null) {
+            if (results.values != null)
                 dataList = (ArrayList<String>) results.values;
-            } else {
+            else
                 dataList = null;
-            }
-            if (results.count > 0) {
+
+            if (results.count > 0)
                 notifyDataSetChanged();
-            } else {
+            else
                 notifyDataSetInvalidated();
-            }
         }
     }
 }

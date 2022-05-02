@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AutoCompleteTextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,7 +15,7 @@ public class AddExhibitFragment extends Fragment {
     private AutoCompleteAdapter autoCompleteAdapter;
     private View view;
     private ZooDataAdapter adapter;
-    private AutoCompleteTextView searchBox;
+    private InstantAutoComplete searchBox;
     private ZooDataViewModel viewModel;
     private static ArrayList<String> ANIMALS;
 
@@ -30,8 +29,7 @@ public class AddExhibitFragment extends Fragment {
         adapter = new ZooDataAdapter();
         adapter.setHasStableIds(true);
 
-        viewModel = new ViewModelProvider(this)
-                .get(ZooDataViewModel.class);
+        viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
     }
 
     private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
@@ -40,11 +38,11 @@ public class AddExhibitFragment extends Fragment {
         autoCompleteAdapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, ANIMALS);
         searchBox = view.findViewById(R.id.search_box);
         searchBox.setAdapter(autoCompleteAdapter);
+        searchBox.setOnClickListener((View view) -> searchBox.showDropDown());
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         view = inflater.inflate(R.layout.fragment_add_exhibit, container, false);
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setZooData);
         return view;

@@ -19,14 +19,14 @@ import java.util.List;
 
 public class ZooData {
 
-
-    @Entity(tableName = "vertex_info")
+    @Entity(tableName = "vertex_table")
     public static class VertexInfo {
-        public VertexInfo(String id, Kind kind, String name) {
+        public VertexInfo(@NonNull String id, @NonNull Kind kind, String name) {
             this.id = id;
             this.kind = kind;
             this.name = name;
         }
+
         public enum Kind {
             // The SerializedName annotation tells GSON how to convert
             // from the strings in our JSON to this Enum.
@@ -35,28 +35,26 @@ public class ZooData {
             @SerializedName("intersection") INTERSECTION
         }
 
-        @PrimaryKey(autoGenerate = true)
-        public long lid;
+        @PrimaryKey
         @NonNull
         public String id;
 
         @NonNull
         public Kind kind;
         public String name;
-
-        //public boolean planned = false;
         //public List<String> tags;
+        public boolean planned = false;
 
         @Override
+        @NonNull
         public String toString() {
             return "ZooDataItem{" +
                     "id=" + id +
                     ", kind='" + kind + '\'' +
-            ", name=" + name +
+                    ", name=" + name +
                     '}';
         }
     }
-
 
     public static class EdgeInfo {
         public String id;
@@ -64,13 +62,12 @@ public class ZooData {
     }
 
     public static List<VertexInfo> loadVertexInfoJSON(Context context, String path) {
-        try{
+        try {
             InputStream input = context.getAssets().open(path);
             Reader reader = new InputStreamReader(input);
             Gson gson = new Gson();
             Type type = new TypeToken<List<ZooData.VertexInfo>>(){}.getType();
-            List<ZooData.VertexInfo> zooData = gson.fromJson(reader, type);
-            return zooData;
+            return gson.fromJson(reader, type);
         } catch (IOException e){
             e.printStackTrace();
             return null;
@@ -118,5 +115,5 @@ public class ZooData {
 
         return g;
     }
-     */
+    */
 }

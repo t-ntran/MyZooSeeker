@@ -12,7 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import java.util.List;
 import java.util.concurrent.Executors;
 
-@Database(entities = {ZooData.VertexInfo.class}, version = 1)
+@Database(entities = {ZooData.VertexInfo.class}, version = 1, exportSchema = false)
 public abstract class ZooDatabase extends RoomDatabase {
     public abstract ZooDataDao zooDataDao();
     private static ZooDatabase singleton = null;
@@ -34,7 +34,7 @@ public abstract class ZooDatabase extends RoomDatabase {
                         Executors.newSingleThreadScheduledExecutor().execute(() -> {
                             List<ZooData.VertexInfo> vertexInfoList = ZooData
                                     .loadVertexInfoJSON(context, "node_info.json");
-                            List<Long> id = getSingleton(context).zooDataDao().insertAll(vertexInfoList);
+                            getSingleton(context).zooDataDao().insertAll(vertexInfoList);
                         });
                     }
                 })

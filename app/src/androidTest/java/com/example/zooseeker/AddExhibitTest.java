@@ -1,5 +1,16 @@
 package com.example.zooseeker;
 
+import android.view.KeyEvent;
+
+import androidx.test.espresso.ViewInteraction;
+import androidx.test.espresso.matcher.RootMatchers;
+import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
 import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
@@ -9,30 +20,16 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withParent;
-
 import static org.hamcrest.CoreMatchers.startsWith;
 import static org.hamcrest.Matchers.allOf;
-
 import static org.hamcrest.Matchers.hasToString;
-
-import android.view.KeyEvent;
-
-import androidx.test.espresso.ViewInteraction;
-
-import androidx.test.espresso.matcher.RootMatchers;
-import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.rule.ActivityTestRule;
-
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
 
 
 @RunWith(AndroidJUnit4.class)
 public class AddExhibitTest {
 
     @Rule
-    public ActivityTestRule<MainActivity> mActivityTestRule = new ActivityTestRule<>(MainActivity.class);
+    public ActivityScenarioRule<MainActivity> mScenarioTestRule = new ActivityScenarioRule<>(MainActivity.class);
 
     @Test
     public void searchBoxUITest() {
@@ -66,11 +63,8 @@ public class AddExhibitTest {
 //        autoCompleteTextViewonView(withText("Arctic Foxes")).perform(click());
 //        autoCompleteTextView.perform(click(withText("Arctic Foxes")));
 
-
 //        onData(withChild(withText("Arctic Foxes"))).perform(click());
 //        onView(withText(containsString("Arctic Foxes"))).perform(click());
-
-
 
 //        onView(withText("Arctic Foxes"))
 //                .inRoot(RootMatchers.isPlatformPopup())
@@ -84,7 +78,6 @@ public class AddExhibitTest {
 //                        isDisplayed()));
 
 //        onData(anything()).atPosition(0).check(matches(hasDescendant(withText(("Arctic Foxes")))));
-
 
 //        checkBox.perform(click());
     }
@@ -105,7 +98,5 @@ public class AddExhibitTest {
                 .inRoot(RootMatchers.isPlatformPopup())
                 .onChildView(withId(R.id.autocomplete_checkbox))
                 .perform(click());
-
     }
-
 }

@@ -12,21 +12,21 @@ import java.util.List;
 @Dao
 public interface ZooDataDao {
     @Insert
-    long insert(ZooData.VertexInfo vertexInfo);
+    void insert(ZooData.VertexInfo vertex_table);
 
     @Insert
-    List<Long> insertAll(List<ZooData.VertexInfo> vertexInfoMap);
+    void insertAll(List<ZooData.VertexInfo> vertexInfoMap);
 
-    //@Query("SELECT zooData.vertexInfo.name + 1 FROM zoo_data ORDER BY `name` DESC LIMIT 1")
+    //@Query("SELECT zooData.vertexInfo.name + 1 FROM vertex_table ORDER BY `name` DESC LIMIT 1")
     //int getOrderForAppend();
 
-    @Query("SELECT * FROM vertex_info WHERE `lid`=:lid")
-    ZooData.VertexInfo get(long lid);
+    @Query("SELECT * FROM vertex_table WHERE `id`=:id")
+    ZooData.VertexInfo get(String id);
 
-    @Query("SELECT * FROM vertex_info ORDER BY name")
+    @Query("SELECT * FROM vertex_table ORDER BY name")
     List<ZooData.VertexInfo> getAll();
 
-    @Query("SELECT * FROM vertex_info ORDER BY name")
+    @Query("SELECT * FROM vertex_table ORDER BY name")
     LiveData<List<ZooData.VertexInfo>> getAllLive();
 
     @Update
