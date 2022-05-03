@@ -6,6 +6,12 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -22,6 +28,12 @@ public class PlanFragment extends Fragment {
     // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
+    private View view;
+    private ZooDataAdapter adapter;
+    private InstantAutoComplete searchBox;
+    private ZooDataViewModel viewModel;
+    private static ArrayList<ZooData.VertexInfo> exhibits;
+    private RecyclerView recyclerView;
 
     public PlanFragment() {
         // Required empty public constructor
@@ -52,12 +64,35 @@ public class PlanFragment extends Fragment {
             mParam1 = getArguments().getString(ARG_PARAM1);
             mParam2 = getArguments().getString(ARG_PARAM2);
         }
+
+        adapter = new ZooDataAdapter();
+        adapter.setHasStableIds(true);
+
+        viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
     }
 
+    private void setPlanData(List<ZooData.VertexInfo> vertexInfoList) {
+        adapter.setZooData(vertexInfoList);
+        exhibits = adapter.getExhibits();
+
+        ArrayList <ZooData.VertexInfo> planList = new ArrayList<>();
+        for (int i = 0; i < exhibits.size(); i++) {
+            if(exhibits.get(i).planned == true) {
+                planList.add(exhibits.get(i));
+            }
+        }
+        adapter.setZooData(planList);
+    }
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_plan, container, false);
+        view = inflater.inflate(R.layout.fragment_plan, container, false);
+        viewModel.getZooData().observe(getViewLifecycleOwner(), this::setPlanData);
+
+        recyclerView = view.findViewById(R.id.plan_items);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext()));
+        recyclerView.setAdapter(adapter);
+        return view;
     }
 }

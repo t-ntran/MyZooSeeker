@@ -2,6 +2,7 @@ package com.bennettzhang.zooseeker;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -30,11 +31,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
             if (vertexInfo.kind.toString().equals("EXHIBIT"))
                 this.exhibits.add(vertexInfo);
         }
-
-        // I kept getting an annoying warning regarding this line,
-        // so I commented it out, and this line
-        // appears to be unimportant for now...
-        //notifyDataSetChanged();
+        notifyDataSetChanged();
     }
 
     public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
@@ -83,7 +80,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView textView;
         private ZooData.VertexInfo zooData;
-        private final TextView delete_btn;
+        private ImageButton delete_btn;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
