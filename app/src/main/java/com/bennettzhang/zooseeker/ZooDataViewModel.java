@@ -1,4 +1,4 @@
-package com.example.zooseeker;
+package com.bennettzhang.zooseeker;
 
 import android.app.Application;
 import android.content.Context;

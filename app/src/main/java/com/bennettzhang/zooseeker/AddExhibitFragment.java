@@ -1,4 +1,4 @@
-package com.example.zooseeker;
+package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

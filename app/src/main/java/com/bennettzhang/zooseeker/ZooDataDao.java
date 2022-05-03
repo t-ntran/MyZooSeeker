@@ -1,4 +1,4 @@
-package com.example.zooseeker;
+package com.bennettzhang.zooseeker;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;

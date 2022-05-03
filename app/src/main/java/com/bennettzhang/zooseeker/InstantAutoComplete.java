@@ -1,4 +1,4 @@
-package com.example.zooseeker;
+package com.bennettzhang.zooseeker;
 
 import android.content.Context;
 import android.util.AttributeSet;
