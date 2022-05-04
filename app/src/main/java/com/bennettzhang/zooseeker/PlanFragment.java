@@ -23,10 +23,6 @@ public class PlanFragment extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    public PlanFragment() {
-        // Required empty public constructor
-    }
-
     /**
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.

@@ -23,10 +23,6 @@ public class DirectionsFragment extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    public DirectionsFragment() {
-        // Required empty public constructor
-    }
-
     /**
      * Use this factory method to create a new instance of
      * this fragment using the provided parameters.
