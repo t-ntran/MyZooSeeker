@@ -23,11 +23,6 @@ public class PlanFragment extends Fragment {
     private static ArrayList<ZooData.VertexInfo> exhibits;
     private RecyclerView recyclerView;
 
-    public PlanFragment() {
-        // Required empty public constructor
-    }
-
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

@@ -19,16 +19,11 @@ public class AddExhibitFragment extends Fragment {
     private ZooDataViewModel viewModel;
     private static ArrayList<ZooData.VertexInfo> exhibits;
 
-    public AddExhibitFragment() {
-        // Required empty public constructor
-    }
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         adapter = new ZooDataAdapter();
         adapter.setHasStableIds(true);
-
         viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
 
     }
