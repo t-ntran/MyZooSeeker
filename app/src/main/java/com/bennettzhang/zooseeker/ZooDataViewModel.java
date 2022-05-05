@@ -2,6 +2,7 @@ package com.bennettzhang.zooseeker;
 
 import android.app.Application;
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -29,6 +30,17 @@ public class ZooDataViewModel extends AndroidViewModel {
 
     private void loadUsers() {
         zooData = zooDataDao.getAllLive();
+    }
+
+    public void togglePlanned(ZooData.VertexInfo zooData) {
+        zooData.planned = !zooData.planned;
+        zooDataDao.update(zooData);
+        Log.e("toggle Planned is called", ":)");
+
+    }
+
+    public void deletePlanned(ZooData.VertexInfo zooData){
+        togglePlanned(zooData);
     }
 
     /*

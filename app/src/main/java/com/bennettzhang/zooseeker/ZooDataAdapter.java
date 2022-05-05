@@ -1,4 +1,5 @@
 package com.bennettzhang.zooseeker;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,7 +17,6 @@ import java.util.function.Consumer;
 
 public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHolder> {
     private List<ZooData.VertexInfo> zooData = Collections.emptyList();
-    private Consumer<ZooData.VertexInfo> onCheckBoxClicked;
     private BiConsumer<ZooData.VertexInfo, String> onTextEditedHandler;
     private Consumer<ZooData.VertexInfo> onDeletedBoxClicked;
     private ArrayList<ZooData.VertexInfo> exhibits;
@@ -34,8 +34,9 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         notifyDataSetChanged();
     }
 
-    public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
-        this.onCheckBoxClicked = onCheckBoxClicked;
+    public void setOnDeletedBoxClicked(Consumer<ZooData.VertexInfo> onDeletedBoxClicked) {
+        this.onDeletedBoxClicked = onDeletedBoxClicked;
+        Log.e("Delete Box is called", ":)");
     }
 
     public void setOnTextEditedHandler(BiConsumer<ZooData.VertexInfo, String> onTextEdited) {

@@ -30,6 +30,7 @@ public class AddExhibitFragment extends Fragment {
         adapter.setHasStableIds(true);
 
         viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
+
     }
 
     private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
@@ -37,11 +38,15 @@ public class AddExhibitFragment extends Fragment {
         exhibits = adapter.getExhibits();
 
         ArrayList<String> namesList = new ArrayList<>();
+        ArrayList<ZooData.VertexInfo> vertexList = new ArrayList<>();
 
-        for (int i = 0; i < exhibits.size(); i++)
+        for (int i = 0; i < exhibits.size(); i++) {
             namesList.add(exhibits.get(i).name);
+            vertexList.add(exhibits.get(i));
+        }
 
-        autoCompleteAdapter = new AutoCompleteAdapter(getContext(), R.layout.layout_item_autocomplete, exhibits, namesList);
+        autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
+                R.layout.layout_item_autocomplete, exhibits, namesList, vertexList);
         searchBox = view.findViewById(R.id.search_box);
         searchBox.setAdapter(autoCompleteAdapter);
 
@@ -49,8 +54,9 @@ public class AddExhibitFragment extends Fragment {
             if (focused)
                 searchBox.showDropDown();
         });
-
         searchBox.setOnClickListener((View view) -> searchBox.showDropDown());
+
+        autoCompleteAdapter.setOnCheckBoxClickedHandler(viewModel::togglePlanned);
     }
 
     @Override

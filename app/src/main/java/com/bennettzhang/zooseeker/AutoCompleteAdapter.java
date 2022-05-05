@@ -20,25 +20,33 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import static android.graphics.Typeface.BOLD;
 import static android.graphics.Typeface.ITALIC;
 
+import com.bennettzhang.zooseeker.ZooData.VertexInfo;
+
 public class AutoCompleteAdapter extends ArrayAdapter<String> {
-    private final ArrayList<ZooData.VertexInfo> dataList;
+    private final ArrayList<VertexInfo> dataList;
     private ArrayList<String> namesList;
     private final int itemLayout;
     private final ListFilter listFilter = new ListFilter();
     private List<String> namesListAllItems;
     private final LayoutInflater inflater;
     private String searchLowerCase = "";
+    private Consumer<VertexInfo> onCheckBoxClicked;
+    private ArrayList<ZooData.VertexInfo> vertexList;
 
-    public AutoCompleteAdapter(Context context, int resource, ArrayList<ZooData.VertexInfo> storeDataLst, ArrayList<String> namesLst) {
+    public AutoCompleteAdapter(Context context, int resource, ArrayList<VertexInfo> storeDataLst,
+                               ArrayList<String> namesLst,
+                               ArrayList<ZooData.VertexInfo> vertexLst ) {
         super(context, resource, namesLst);
         dataList = storeDataLst;
         namesList = namesLst;
         itemLayout = resource;
         inflater = LayoutInflater.from(context);
+        vertexList = vertexLst;
     }
 
     @Override
@@ -50,6 +58,8 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     public String getItem(int position) {
         return namesList.get(position);
     }
+
+    public ZooData.VertexInfo getVertex (int position) { return vertexList.get(position);}
 
     @Override
     public Filter getFilter() {
@@ -65,6 +75,11 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         textView.setText(highlight(getItem(position)));
 
         CheckBox checkBox = view.findViewById(R.id.autocomplete_checkbox);
+        checkBox.setChecked(getVertex(position).planned);
+        checkBox.setOnClickListener(v-> {
+            if(onCheckBoxClicked == null) return;
+            onCheckBoxClicked.accept(getVertex(position));
+        });
 
         view.setOnClickListener((View v) -> checkBox.toggle());
 
@@ -74,6 +89,10 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     /*private void onClickListener(View view) {
         checkBox.setChecked(true);
     }*/
+
+    public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked){
+        this.onCheckBoxClicked = onCheckBoxClicked;
+    }
 
     public CharSequence highlight(String originalText) {
         // Ignore case and accents
