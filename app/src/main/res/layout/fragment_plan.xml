@@ -6,11 +6,27 @@
     tools:context=".PlanFragment">
 
     <!-- TODO: Update blank fragment layout -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/plan_items"
-        android:layout_width="408dp"
-        android:layout_height="636dp"
-        tools:layout_editor_absoluteX="1dp"
-        tools:layout_editor_absoluteY="5dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/plan_counter"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:text="TextView"
+            android:textSize="18sp"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/plan_items"
+            android:layout_width="408dp"
+            android:layout_height="640dp"
+            tools:layout_editor_absoluteX="1dp"
+            tools:layout_editor_absoluteY="5dp" />
+
+    </LinearLayout>
+
 
 </FrameLayout>

@@ -1,10 +1,12 @@
 package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
+import android.os.TestLooperManager;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -22,6 +24,7 @@ public class PlanFragment extends Fragment {
     private ZooDataViewModel viewModel;
     private static ArrayList<ZooData.VertexInfo> exhibits;
     private RecyclerView recyclerView;
+    private TextView textView;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -45,6 +48,7 @@ public class PlanFragment extends Fragment {
                 planList.add(vertexInfoList.get(i));
             }
         }
+        textView.setText("Number of Exhibits Planned: " +planList.size()+"");
         adapter.setZooData(planList);
     }
     @Override
@@ -53,6 +57,10 @@ public class PlanFragment extends Fragment {
         // Inflate the layout for this fragment
         view = inflater.inflate(R.layout.fragment_plan, container, false);
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setPlanData);
+
+
+        textView = view.findViewById(R.id.plan_counter);
+//        textView.setText(exhibits.size());
 
         recyclerView = view.findViewById(R.id.plan_items);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext()));
