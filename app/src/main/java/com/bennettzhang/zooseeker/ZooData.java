@@ -17,6 +17,8 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ZooData {
 
@@ -78,9 +80,9 @@ public class ZooData {
         }
     }
 
-    /*
-    public static Map<String, ZooData.EdgeInfo> loadEdgeInfoJSON(String path) {
-        InputStream inputStream = App.class.getClassLoader().getResourceAsStream(path);
+
+    public static Map<String, EdgeInfo> loadEdgeInfoJSON(String path) {
+        InputStream inputStream = ZooData.class.getClassLoader().getResourceAsStream(path);
         Reader reader = new InputStreamReader(inputStream);
 
         Gson gson = new Gson();
@@ -93,7 +95,7 @@ public class ZooData {
 
         return indexedZooData;
     }
-     */
+
 
     /* public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(String path) {
         // Create an empty graph to populate.
