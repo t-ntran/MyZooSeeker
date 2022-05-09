@@ -25,46 +25,42 @@ import java.util.function.Consumer;
 import static android.graphics.Typeface.BOLD;
 import static android.graphics.Typeface.ITALIC;
 
-import com.bennettzhang.zooseeker.ZooData.VertexInfo;
-
 public class AutoCompleteAdapter extends ArrayAdapter<String> {
-    private final ArrayList<VertexInfo> dataList;
-    private ArrayList<String> namesList;
+    private final List<VertexInfo> exhibits;
+    private List<VertexInfo> filteredExhibits;
     private final int itemLayout;
     private final ListFilter listFilter = new ListFilter();
-    private List<String> namesListAllItems;
     private final LayoutInflater inflater;
     private String searchLowerCase = "";
-    private Consumer<VertexInfo> onCheckBoxClicked;
-    private ArrayList<VertexInfo> vertexList;
+    private Consumer<ZooData.VertexInfo> onCheckBoxClicked;
 
-    public AutoCompleteAdapter(Context context, int resource, ArrayList<VertexInfo> storeDataLst,
-                               ArrayList<String> namesLst,
-                               ArrayList<ZooData.VertexInfo> vertexLst ) {
-        super(context, resource, namesLst);
-        dataList = storeDataLst;
-        namesList = namesLst;
-        itemLayout = resource;
-        inflater = LayoutInflater.from(context);
-        vertexList = vertexLst;
+    public AutoCompleteAdapter(Context context, int resource, List<ZooData.VertexInfo> exhibits,
+                               List<String> exhibitNames, String searchText) {
+        super(context, resource, exhibitNames);
+
+        this.exhibits = new ArrayList<>();
+        this.filteredExhibits = new ArrayList<>();
+
+        for (int i = 0; i < exhibits.size(); i++) {
+            VertexInfo vertexInfo = new VertexInfo(exhibits.get(i));
+            this.exhibits.add(vertexInfo);
+            filteredExhibits.add(vertexInfo);
+        }
+
+        this.itemLayout = resource;
+        this.inflater = LayoutInflater.from(context);
+
+        this.listFilter.filter(searchText);
     }
 
     @Override
     public int getCount() {
-        return namesList.size();
+        return filteredExhibits.size();
     }
 
     @Override
     public String getItem(int position) {
-        return namesList.get(position);
-    }
-
-    public ZooData.VertexInfo getVertex(String name) {
-        for (int i = 0; i < vertexList.size(); i++) {
-            if (vertexList.get(i).name.equals(name))
-                return vertexList.get(i);
-        }
-        return null;
+        return filteredExhibits.get(position).vertexInfo.name;
     }
 
     @Override
@@ -79,29 +75,39 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
         TextView textView = view.findViewById(R.id.autocomplete_text);
         String name = getItem(position);
-        textView.setText(highlight(name));
+
+        textView.setText(highlight(name, filteredExhibits.get(position).tag));
 
         CheckBox checkBox = view.findViewById(R.id.autocomplete_checkbox);
 
-        VertexInfo vertex = getVertex(name);
-        if (vertex != null)
-            checkBox.setChecked(vertex.planned);
+        VertexInfo exhibit = filteredExhibits.get(position);
+        if (exhibit != null) {
+            checkBox.setChecked(exhibit.vertexInfo.planned);
+            checkBox.jumpDrawablesToCurrentState();
+        }
 
         checkBox.setOnClickListener(v -> {
-            if (onCheckBoxClicked == null) return;
-            onCheckBoxClicked.accept(getVertex(name));
+            if (onCheckBoxClicked != null && exhibit != null)
+                onCheckBoxClicked.accept(exhibit.vertexInfo);
         });
 
-        //view.setOnClickListener((View v) -> checkBox.toggle());
+        view.setOnClickListener((View v) -> {
+            checkBox.toggle();
+
+            if (onCheckBoxClicked != null && exhibit != null)
+                onCheckBoxClicked.accept(exhibit.vertexInfo);
+        });
 
         return view;
     }
 
-    public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
+    public void setOnCheckBoxClicked(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
         this.onCheckBoxClicked = onCheckBoxClicked;
     }
 
-    public CharSequence highlight(String originalText) {
+    public CharSequence highlight(String name, String tag) {
+        String originalText = name + (tag == null ? "" : " (" + tag + ")");
+
         // Ignore case and accents
         String normalizedText = Normalizer
                 .normalize(originalText, Normalizer.Form.NFD)
@@ -111,7 +117,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         int start = normalizedText.indexOf(searchLowerCase);
 
         if (start < 0)
-            return originalText;
+            return name;
         else {
             // Highlight each appearance in the original text
             Spannable highlighted = new SpannableString(originalText);
@@ -125,12 +131,9 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
             highlighted.setSpan(new ForegroundColorSpan(ContextCompat.getColor(getContext(), R.color.dark_sky)),
                     spanStart, spanEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-            start = normalizedText.indexOf("(");
-            spanEnd = normalizedText.indexOf(")");
-
-            if (start >= 0 && spanEnd >= 0) {
-                spanStart = Math.min(start, originalText.length());
-                spanEnd = Math.min(spanEnd, originalText.length());
+            if (tag != null) {
+                spanStart = name.length() + 1;
+                spanEnd = originalText.length();
 
                 highlighted.setSpan(new StyleSpan(ITALIC),
                         spanStart, spanEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -145,62 +148,59 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
         @Override
         protected FilterResults performFiltering(CharSequence search) {
-            System.out.println("FILTERING");
-
             FilterResults results = new FilterResults();
-            if (namesListAllItems == null) {
-                synchronized (lock) {
-                    namesListAllItems = new ArrayList<>(namesList);
-                }
-            }
+
             if (search == null || search.length() == 0) {
                 synchronized (lock) {
                     searchLowerCase = "";
-                    results.values = namesListAllItems;
-                    results.count = namesListAllItems.size();
+                    results.values = exhibits;
+                    results.count = exhibits.size();
                 }
             } else {
                 searchLowerCase = search.toString().toLowerCase(Locale.ENGLISH);
-                ArrayList<String> matchValuesStart = new ArrayList<>();
-                ArrayList<String> matchTagsStart = new ArrayList<>();
-                ArrayList<String> matchValuesContain = new ArrayList<>();
-                ArrayList<String> matchTagsContain = new ArrayList<>();
+                ArrayList<VertexInfo> matchValuesStart = new ArrayList<>();
+                ArrayList<VertexInfo> matchTagsStart = new ArrayList<>();
+                ArrayList<VertexInfo> matchValuesContain = new ArrayList<>();
+                ArrayList<VertexInfo> matchTagsContain = new ArrayList<>();
 
-                for (int i = 0; i < namesListAllItems.size(); i++) {
-                    String name = namesListAllItems.get(i);
-                    List<String> tags = dataList.get(i).tags;
+                for (int i = 0; i < exhibits.size(); i++) {
+                    VertexInfo exhibit = exhibits.get(i);
+                    String name = exhibit.vertexInfo.name;
+                    List<String> tags = exhibit.vertexInfo.tags;
 
                     final String nameLowerCase = name.toLowerCase(Locale.ENGLISH);
+
                     if (nameLowerCase.startsWith(searchLowerCase))
-                        matchValuesStart.add(name);
+                        matchValuesStart.add(exhibit);
                     else if (nameLowerCase.contains(searchLowerCase))
-                        matchValuesContain.add(name);
+                        matchValuesContain.add(exhibit);
                     else {
-                        String matchTagStart = "";
-                        String matchTagContain = "";
+                        String tagStart = null;
+                        String tagContain = null;
 
                         for (String tag : tags) {
-                            String tagLowerCase = tag.toLowerCase();
+                            String tagLowerCase = tag.toLowerCase(Locale.ENGLISH);
                             String tagProperCase = tag.substring(0, 1).toUpperCase() + tag.substring(1);
 
                             if (tagLowerCase.startsWith(searchLowerCase)) {
-                                matchTagStart = name + ", (" + tagProperCase + ")";
+                                tagStart = tagProperCase;
                                 break;
-                            }
-                            else if (tagLowerCase.contains(searchLowerCase) && matchTagContain.isEmpty())
-                                matchTagContain = name + ", (" + tagProperCase + ")";
+                            } else if (tagLowerCase.contains(searchLowerCase) && tagContain == null)
+                                tagContain = tagProperCase;
                         }
 
-                        if (!matchTagStart.isEmpty())
-                            matchTagsStart.add(matchTagStart);
-                        else if (!matchTagContain.isEmpty())
-                            matchTagsContain.add(matchTagContain);
+                        if (tagStart != null) {
+                            matchTagsStart.add(new VertexInfo(exhibit, tagStart));
+                        } else if (tagContain != null) {
+                            matchTagsContain.add(new VertexInfo(exhibit, tagContain));
+                        }
                     }
                 }
 
-                //matchValuesStart.addAll(matchTagsStart);
+                matchValuesStart.addAll(matchTagsStart);
                 matchValuesStart.addAll(matchValuesContain);
-                //matchValuesStart.addAll(matchTagsContain);
+                matchValuesStart.addAll(matchTagsContain);
+
                 results.values = matchValuesStart;
                 results.count = matchValuesStart.size();
             }
@@ -211,14 +211,29 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
             if (results.values != null)
-                namesList = (ArrayList<String>) results.values;
+                filteredExhibits = (ArrayList<VertexInfo>) results.values;
             else
-                namesList = null;
+                filteredExhibits = null;
 
             if (results.count > 0)
                 notifyDataSetChanged();
             else
                 notifyDataSetInvalidated();
+        }
+    }
+
+    private static class VertexInfo {
+        public ZooData.VertexInfo vertexInfo;
+        public String tag;
+
+        public VertexInfo(ZooData.VertexInfo vertexInfo) {
+            this.vertexInfo = vertexInfo;
+            this.tag = null;
+        }
+
+        public VertexInfo(VertexInfo vertexInfo, String tag) {
+            this.vertexInfo = vertexInfo.vertexInfo;
+            this.tag = tag;
         }
     }
 }

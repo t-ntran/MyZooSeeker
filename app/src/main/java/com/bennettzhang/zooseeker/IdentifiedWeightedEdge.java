@@ -24,8 +24,7 @@ public class IdentifiedWeightedEdge extends DefaultWeightedEdge {
         String attrName = pair.getSecond();
         String attrValue = attr.getValue();
         
-        if (attrName.equals("id")) {
+        if (attrName.equals("id"))
             edge.setId(attrValue);
-        }
     }
 }

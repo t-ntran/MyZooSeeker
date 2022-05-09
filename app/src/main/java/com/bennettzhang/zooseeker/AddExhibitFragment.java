@@ -4,47 +4,40 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.SearchView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AddExhibitFragment extends Fragment {
     private AutoCompleteAdapter autoCompleteAdapter;
     private View view;
-    private ZooDataAdapter adapter;
     private InstantAutoComplete searchBox;
     private ZooDataViewModel viewModel;
-    private static ArrayList<ZooData.VertexInfo> exhibits;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        adapter = new ZooDataAdapter();
-        adapter.setHasStableIds(true);
         viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
     }
 
-    private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
-        adapter.setZooData(vertexInfoList);
-
-        exhibits = adapter.getExhibits();
-
-        ArrayList<String> namesList = new ArrayList<>();
-        ArrayList<ZooData.VertexInfo> vertexList = new ArrayList<>();
-
-        for (int i = 0; i < exhibits.size(); i++) {
-            namesList.add(exhibits.get(i).name);
-            vertexList.add(exhibits.get(i));
-        }
-
-        if (autoCompleteAdapter == null)
-            autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
-                R.layout.layout_item_autocomplete, exhibits, namesList, vertexList);
-
+    private void setZooData(List<ZooData.VertexInfo> exhibits) {
         searchBox = view.findViewById(R.id.search_box);
+
+        exhibits = exhibits.stream()
+                .filter(e -> e.kind.toString().equals("EXHIBIT"))
+                .collect(Collectors.toList());
+
+        //if (autoCompleteAdapter == null) {
+            autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
+                    R.layout.layout_item_autocomplete, exhibits,
+                    exhibits.stream().map(e -> e.name).collect(Collectors.toList()),
+                    searchBox.getText().toString());
+        //}
+
         searchBox.setAdapter(autoCompleteAdapter);
 
         searchBox.setOnFocusChangeListener((View view, boolean focused) -> {
@@ -53,7 +46,7 @@ public class AddExhibitFragment extends Fragment {
         });
         searchBox.setOnClickListener((View view) -> searchBox.showDropDown());
 
-        autoCompleteAdapter.setOnCheckBoxClickedHandler(viewModel::togglePlanned);
+        autoCompleteAdapter.setOnCheckBoxClicked(viewModel::togglePlanned);
     }
 
     @Override

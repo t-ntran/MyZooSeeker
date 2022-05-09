@@ -13,7 +13,6 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -21,12 +20,9 @@ import java.util.Map;
 import java.util.Set;
 
 public class Direction {
-
     Map<String, ZooData.EdgeInfo> edgeMap = ZooData.loadEdgeInfoJSON("edge_info.json");
 
     public List<String> getDirection(String[] visit, String start, String goal) {
-
-
         Set<String> edgeMapKey = edgeMap.keySet();
         String[] edgeMapKeyArray = edgeMapKey.toArray(new String[edgeMapKey.size()]);
         for (int i = 0; i < edgeMapKeyArray.length; i++) {
@@ -37,8 +33,6 @@ public class Direction {
             edgeMap.put(e.id, e);
 //            edgeMap.get("R-"+temp).id = "R-"+edgeMap.get("R-"+temp).id;
         }
-
-
 
         // "source" and "sink" are graph terms for the start and end
 //        String start = "entrance_exit_gate";
@@ -158,7 +152,6 @@ public class Direction {
 //            shortestPaths.getPath(source, temp).toString();
             GraphPath<String, IdentifiedWeightedEdge> path = shortestPaths.getPath(source, temp);
 
-
             baos = new ByteArrayOutputStream();
             ps = new PrintStream(baos);
              old = System.out;
@@ -174,6 +167,7 @@ public class Direction {
                         g.getEdgeTarget(e).toString());
                 i++;
             }
+
             System.out.flush();
             System.setOut(old);
             output.add(baos.toString());
