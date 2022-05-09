@@ -26,26 +26,22 @@ import static org.hamcrest.Matchers.hasToString;
 
 
 @RunWith(AndroidJUnit4.class)
-public class AddExhibitTest {
+public class SearchExhibitTest {
 
     @Rule
     public ActivityScenarioRule<MainActivity> mScenarioTestRule = new ActivityScenarioRule<>(MainActivity.class);
 
     @Test
     public void searchBoxUITest() {
-        ViewInteraction autoCompleteTextView = onView(
-                allOf(withId(R.id.search_box),
-                        withParent(withParent(withId(R.id.container))),
-                        isDisplayed()));
+        ViewInteraction autoCompleteTextView = onView(withId(R.id.search_box));
+
         autoCompleteTextView.check(matches(isDisplayed()));
     }
 
     @Test
     public void searchBoxUIClickTest() {
-        ViewInteraction autoCompleteTextView = onView(
-                allOf(withId(R.id.search_box),
-                        withParent(withParent(withId(R.id.container))),
-                        isDisplayed()));
+        ViewInteraction autoCompleteTextView = onView(withId(R.id.search_box));
+
         autoCompleteTextView.check(matches(isDisplayed()));
 
         autoCompleteTextView.perform(click());
@@ -84,10 +80,8 @@ public class AddExhibitTest {
 
     @Test
     public void searchBoxUIClickTest2() {
-        ViewInteraction autoCompleteTextView = onView(
-                allOf(withId(R.id.search_box),
-                        withParent(withParent(withId(R.id.container))),
-                        isDisplayed()));
+        ViewInteraction autoCompleteTextView = onView(withId(R.id.search_box));
+
         autoCompleteTextView.check(matches(isDisplayed()));
 
         autoCompleteTextView.perform(click());

@@ -54,4 +54,26 @@ public class DatabaseUpdatePlannedTest {
         assertEquals(true, item1.planned);
         assertEquals(false, item2.planned);
     }
+
+    @Test
+    public void add2Exhibits() {
+        //Insert 2 items
+        ZooData.VertexInfo insertedItem1 = new ZooData.VertexInfo("kangaroo", ZooData.VertexInfo.Kind.EXHIBIT, "Kangaroo");
+        ZooData.VertexInfo insertedItem2 = new ZooData.VertexInfo("donkey", ZooData.VertexInfo.Kind.EXHIBIT, "Donkey");
+
+        dao.insert(insertedItem1);
+        dao.insert(insertedItem2);
+
+        insertedItem1.planned = true;
+        insertedItem2.planned = true;
+        dao.update(insertedItem1);
+        dao.update(insertedItem2);
+
+        ZooData.VertexInfo item1 = dao.get(insertedItem1.id);
+        ZooData.VertexInfo item2 = dao.get(insertedItem2.id);
+
+        // Check that the planned value defaults to false and correctly updates to true
+        assertEquals(true, item1.planned);
+        assertEquals(true, item2.planned);
+    }
 }
