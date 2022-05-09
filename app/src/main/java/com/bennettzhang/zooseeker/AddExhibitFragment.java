@@ -25,11 +25,11 @@ public class AddExhibitFragment extends Fragment {
         adapter = new ZooDataAdapter();
         adapter.setHasStableIds(true);
         viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
-
     }
 
     private void setZooData(List<ZooData.VertexInfo> vertexInfoList) {
         adapter.setZooData(vertexInfoList);
+
         exhibits = adapter.getExhibits();
 
         ArrayList<String> namesList = new ArrayList<>();
@@ -40,8 +40,10 @@ public class AddExhibitFragment extends Fragment {
             vertexList.add(exhibits.get(i));
         }
 
-        autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
+        if (autoCompleteAdapter == null)
+            autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
                 R.layout.layout_item_autocomplete, exhibits, namesList, vertexList);
+
         searchBox = view.findViewById(R.id.search_box);
         searchBox.setAdapter(autoCompleteAdapter);
 

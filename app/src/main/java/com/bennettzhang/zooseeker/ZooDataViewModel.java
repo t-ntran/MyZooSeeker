@@ -43,7 +43,6 @@ public class ZooDataViewModel extends AndroidViewModel {
         togglePlanned(zooData);
     }
 
-
     /*
     public void updateText(TodoListItem todoListItem, String newText){
         todoListItem.text = newText;

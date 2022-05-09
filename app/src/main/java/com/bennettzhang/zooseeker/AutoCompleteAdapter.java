@@ -59,7 +59,13 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         return namesList.get(position);
     }
 
-    public ZooData.VertexInfo getVertex (int position) { return vertexList.get(position);}
+    public ZooData.VertexInfo getVertex (String name) {
+        for (int i = 0; i < vertexList.size(); i++) {
+            if (vertexList.get(i).name.equals(name))
+                return vertexList.get(i);
+        }
+        return null;
+    }
 
     @Override
     public Filter getFilter() {
@@ -75,22 +81,18 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         textView.setText(highlight(getItem(position)));
 
         CheckBox checkBox = view.findViewById(R.id.autocomplete_checkbox);
-        checkBox.setChecked(getVertex(position).planned);
-        checkBox.setOnClickListener(v-> {
-            if(onCheckBoxClicked == null) return;
-            onCheckBoxClicked.accept(getVertex(position));
+        checkBox.setChecked(getVertex(getItem(position)).planned);
+        checkBox.setOnClickListener(v -> {
+            if (onCheckBoxClicked == null) return;
+            onCheckBoxClicked.accept(getVertex(getItem(position)));
         });
 
-        view.setOnClickListener((View v) -> checkBox.toggle());
+        //view.setOnClickListener((View v) -> checkBox.toggle());
 
         return view;
     }
 
-    /*private void onClickListener(View view) {
-        checkBox.setChecked(true);
-    }*/
-
-    public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked){
+    public void setOnCheckBoxClickedHandler(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
         this.onCheckBoxClicked = onCheckBoxClicked;
     }
 
@@ -138,6 +140,8 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
         @Override
         protected FilterResults performFiltering(CharSequence search) {
+            System.out.println("FILTERING");
+
             FilterResults results = new FilterResults();
             if (namesListAllItems == null) {
                 synchronized (lock) {
