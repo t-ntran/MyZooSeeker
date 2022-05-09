@@ -86,12 +86,12 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             this.textView = itemView.findViewById(R.id.planned_exhibit);
-            this.delete_btn = itemView.findViewById(R.id.deleteImageView);
+            //this.delete_btn = itemView.findViewById(R.id.deleteImageView);
 
-            this.delete_btn.setOnClickListener(view -> {
+            /*this.delete_btn.setOnClickListener(view -> {
                 if (onDeletedBoxClicked == null) return;
                 onDeletedBoxClicked.accept(zooData);
-            });
+            });*/
         }
 
         public ZooData.VertexInfo getZooData() { return zooData; }
@@ -101,7 +101,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
         public void setZooData(ZooData.VertexInfo zooData) {
             this.zooData = zooData;
             this.textView.setText(zooData.name);
-            this.delete_btn.setClickable(true);
+            //this.delete_btn.setClickable(true);
 
             //CheckBox checkBox = textView.findViewById(R.id.completed);
             //checkBox.setChecked(todoItem.completed);

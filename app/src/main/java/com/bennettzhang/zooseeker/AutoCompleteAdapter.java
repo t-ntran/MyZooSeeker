@@ -36,7 +36,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     private final LayoutInflater inflater;
     private String searchLowerCase = "";
     private Consumer<VertexInfo> onCheckBoxClicked;
-    private ArrayList<ZooData.VertexInfo> vertexList;
+    private ArrayList<VertexInfo> vertexList;
 
     public AutoCompleteAdapter(Context context, int resource, ArrayList<VertexInfo> storeDataLst,
                                ArrayList<String> namesLst,
@@ -59,7 +59,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         return namesList.get(position);
     }
 
-    public ZooData.VertexInfo getVertex (String name) {
+    public ZooData.VertexInfo getVertex(String name) {
         for (int i = 0; i < vertexList.size(); i++) {
             if (vertexList.get(i).name.equals(name))
                 return vertexList.get(i);
@@ -78,13 +78,18 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
             view = inflater.inflate(itemLayout, parent, false);
 
         TextView textView = view.findViewById(R.id.autocomplete_text);
-        textView.setText(highlight(getItem(position)));
+        String name = getItem(position);
+        textView.setText(highlight(name));
 
         CheckBox checkBox = view.findViewById(R.id.autocomplete_checkbox);
-        checkBox.setChecked(getVertex(getItem(position)).planned);
+
+        VertexInfo vertex = getVertex(name);
+        if (vertex != null)
+            checkBox.setChecked(vertex.planned);
+
         checkBox.setOnClickListener(v -> {
             if (onCheckBoxClicked == null) return;
-            onCheckBoxClicked.accept(getVertex(getItem(position)));
+            onCheckBoxClicked.accept(getVertex(name));
         });
 
         //view.setOnClickListener((View v) -> checkBox.toggle());
@@ -193,9 +198,9 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
                     }
                 }
 
-                matchValuesStart.addAll(matchTagsStart);
+                //matchValuesStart.addAll(matchTagsStart);
                 matchValuesStart.addAll(matchValuesContain);
-                matchValuesStart.addAll(matchTagsContain);
+                //matchValuesStart.addAll(matchTagsContain);
                 results.values = matchValuesStart;
                 results.count = matchValuesStart.size();
             }
