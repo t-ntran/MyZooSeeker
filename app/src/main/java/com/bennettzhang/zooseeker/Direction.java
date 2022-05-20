@@ -2,9 +2,14 @@ package com.bennettzhang.zooseeker;
 
 import org.jgrapht.Graph;
 import org.jgrapht.GraphPath;
+import org.jgrapht.Graphs;
 import org.jgrapht.alg.interfaces.ManyToManyShortestPathsAlgorithm;
 import org.jgrapht.alg.shortestpath.DijkstraManyToManyShortestPaths;
+import org.jgrapht.alg.tour.NearestNeighborHeuristicTSP;
+import org.jgrapht.graph.AsSubgraph;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
+import org.jgrapht.graph.DefaultUndirectedWeightedGraph;
+import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.nio.json.JSONImporter;
 
 import java.io.ByteArrayOutputStream;
@@ -13,199 +18,129 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public class Direction {
-    Map<String, ZooData.EdgeInfo> edgeMap = ZooData.loadEdgeInfoJSON("edge_info.json");
+    Map<String, ZooData.EdgeInfo> edgeMap = ZooDatabase.getEdgeMap();
+    //Graph<String, IdentifiedWeightedEdge> graph;
 
     public List<String> getDirection(String[] visit, String start, String goal) {
-        Set<String> edgeMapKey = edgeMap.keySet();
-        String[] edgeMapKeyArray = edgeMapKey.toArray(new String[edgeMapKey.size()]);
-        for (int i = 0; i < edgeMapKeyArray.length; i++) {
-            String temp = edgeMapKeyArray[i];
-            ZooData.EdgeInfo e = new ZooData.EdgeInfo();
-            e.id = "R-"+edgeMap.get(temp).id;
-            e.street = edgeMap.get(temp).street;
-            edgeMap.put(e.id, e);
-//            edgeMap.get("R-"+temp).id = "R-"+edgeMap.get("R-"+temp).id;
-        }
+        Graph<String,IdentifiedWeightedEdge> g = ZooDatabase.getGraph();
 
-        // "source" and "sink" are graph terms for the start and end
-//        String start = "entrance_exit_gate";
-//        String goal = "elephant_odyssey";
-
-        // 1. Load the graph...
-        // Create an empty graph to populate.
-        Graph<String, IdentifiedWeightedEdge> g = new DefaultDirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
-
-        // Create an importer that can be used to populate our empty graph.
-        JSONImporter<String, IdentifiedWeightedEdge> importer = new JSONImporter<>();
-
-        // We don't need to convert the vertices in the graph, so we return them as is.
-        importer.setVertexFactory(v -> v);
-
-        // We need to make sure we set the IDs on our edges from the 'id' attribute.
-        // While this is automatic for vertices, it isn't for edges. We keep the
-        // definition of this in the IdentifiedWeightedEdge class for convenience.
-        importer.addEdgeAttributeConsumer(IdentifiedWeightedEdge::attributeConsumer);
-
-        // On Android, you would use context.getAssets().open(path) here like in Lab 5.
-        // load path
-        InputStream graphInputStream = getClass().getClassLoader().getResourceAsStream("zoo_graph.json");
-        Reader graphReader = new InputStreamReader(graphInputStream);
-
-        // And now we just import it!
-        importer.importGraph(g, graphReader);
-
-        Set<IdentifiedWeightedEdge> s = g.edgeSet();
-        List<IdentifiedWeightedEdge> list = new ArrayList<>(s);
-
-        for (IdentifiedWeightedEdge edge : list) {
-//            System.out.println(g.getEdgeSource(edge) + " " + g.getEdgeWeight(edge) + " " + g.getEdgeTarget(edge));
-            IdentifiedWeightedEdge e = g.addEdge(g.getEdgeTarget(edge), g.getEdgeSource(edge));
-            e.setId("R-"+edge.getId());
-            g.setEdgeWeight(e, g.getEdgeWeight(edge));
-
-
-        }
-
-        String[] arr = {"arctic_foxes",
-                "elephant_odyssey",
-                "entrance_exit_gate",
-                "entrance_plaza",
-                "gators",
-                "gorillas",
-                "lions"};
-        Set<String> a = new HashSet<>();
-        Collections.addAll(a, arr);
-
-//        String[] arrs = {"entrance_exit_gate"};
-//        Set<String> b = new HashSet<>();
-//        Collections.addAll(b, arrs);
-
-        DijkstraManyToManyShortestPaths<String, IdentifiedWeightedEdge> manyShortestPaths = new DijkstraManyToManyShortestPaths<>(g);
+        //Calculating all the possible paths from each vertex
+        DijkstraManyToManyShortestPaths<String, IdentifiedWeightedEdge> manyShortestPaths =
+                new DijkstraManyToManyShortestPaths<>(g);
         ManyToManyShortestPathsAlgorithm.ManyToManyShortestPaths<String, IdentifiedWeightedEdge> shortestPaths
-                = manyShortestPaths.getManyToManyPaths(a, a);
+                = manyShortestPaths.getManyToManyPaths(g.vertexSet(), g.vertexSet());
 
-//        System.out.println(shortestPaths.getPath("gorillas", "lions").getWeight());
+        //Making a new completed graph with the new shortest path
+        Graph<String, IdentifiedWeightedEdge> zooGraph =
+                new SimpleWeightedGraph<>(IdentifiedWeightedEdge.class);
 
+        //set -> array in order to iterate through vertices
+        String[] vertices = g.vertexSet().toArray(new String[0]);
 
-//        String[] arrs = {"arctic_foxes",
-//                "elephant_odyssey",
-//
-//                "entrance_plaza",
-//                "gators",
-//                "gorillas",
-//                "lions"};
-//        List<String> b = new ArrayList<>();
-//        Collections.addAll(b, arrs);
-
-
-//        String source = "entrance_exit_gate";
-//        String temp = "";
-
-
-
-//        String[] arrs = {"arctic_foxes",
-//                "elephant_odyssey",
-//
-//                "entrance_plaza",
-//                "gators",
-//                "gorillas",
-//                "lions"};
-        List<String> b = new ArrayList<>();
-        Collections.addAll(b, visit);
-
-        String source = start;
-        String temp = "";
-
-        double distance = Double.MAX_VALUE;
-        int i = 1;
-
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PrintStream ps = new PrintStream(baos);
-
-        PrintStream old = System.out;
-
-        List<String> output = new ArrayList<>();
-        String res = "";
-
-
-
-        while (b.size() != 0) {
-
-            temp = "";
-            distance = Double.MAX_VALUE;
-            for (String destination : b) {
-                double newDistance = shortestPaths.getPath(source, destination).getWeight();
-                if (newDistance < distance) {
-                    temp = destination;
-                    distance = newDistance;
+        for (int i = 0; i < vertices.length; i++) { //populating zooGraph with all combinations
+            zooGraph.addVertex(vertices[i]);
+            for (int j = i; j < vertices.length; j++) {
+                if(!vertices[i].equals(vertices[j])) {
+                    zooGraph.addVertex(vertices[j]);
+                    zooGraph.setEdgeWeight(zooGraph.addEdge(vertices[i], vertices[j])
+                            , shortestPaths.getWeight(vertices[i], vertices[j]));
                 }
+            }
+        }
 
+        //Creating sub graph os vertices we want to visit
+        Set<String> vertexSubset = new HashSet<>(Arrays.asList(visit));
+        vertexSubset.add(start);
+
+        Graph<String, IdentifiedWeightedEdge> zooSubGraph = new AsSubgraph<>(zooGraph, vertexSubset);
+
+
+        NearestNeighborHeuristicTSP<String, IdentifiedWeightedEdge> tsp = new NearestNeighborHeuristicTSP<>(start);
+        GraphPath<String, IdentifiedWeightedEdge> tour = tsp.getTour(zooSubGraph);
+
+
+        int i = 1;
+        String source = start;
+        String s = start;
+        String startName = "";
+        List<ZooData.VertexInfo> vertexList = ZooDatabase.getVertexList();
+        for(int num = 0; num < vertexList.size(); num++){
+            if(vertexList.get(num).id.equals(start)){
+                startName = vertexList.get(num).name;
+            }
+        }
+
+        List<String> output = new LinkedList<>();
+
+        String summary = "Summary of Route: \n";
+        summary += startName + "\n";
+        //Getting directions
+        for (IdentifiedWeightedEdge e : tour.getEdgeList()) {
+            GraphPath<String, IdentifiedWeightedEdge> path;
+            if (g.getEdgeSource(e).equals(source)) {
+                path = shortestPaths.getPath(g.getEdgeSource(e), g.getEdgeTarget(e));
+                source = g.getEdgeTarget(e);
+            } else {
+                path = shortestPaths.getPath(g.getEdgeTarget(e), g.getEdgeSource(e));
+                source = g.getEdgeSource(e);
             }
 
-//            shortestPaths.getPath(source, temp).toString();
-            GraphPath<String, IdentifiedWeightedEdge> path = shortestPaths.getPath(source, temp);
+            StringBuilder rote = new StringBuilder();
 
-            baos = new ByteArrayOutputStream();
-            ps = new PrintStream(baos);
-             old = System.out;
-            System.setOut(ps);
-//            output.add(shortestPaths.getPath(source, temp).toString());
-//            System.out.println(shortestPaths.getPath(source, temp));
-            for (IdentifiedWeightedEdge e : path.getEdgeList()) {
-                System.out.printf("  %d. Walk %.0f meters along %s from '%s' to '%s'.\n",
-                        i,
-                        g.getEdgeWeight(e),
-                        edgeMap.get(e.getId()).street,
-                        g.getEdgeSource(e).toString(),
-                        g.getEdgeTarget(e).toString());
+            for (IdentifiedWeightedEdge p : path.getEdgeList()) {
+                String begin = g.getEdgeSource(p);
+                String end = g.getEdgeTarget(p);
+
+                String beginName = "";
+                String endName = "";
+                for(int num = 0; num < vertexList.size(); num++){
+                    if(vertexList.get(num).id.equals(begin)){
+                        beginName = vertexList.get(num).name;
+                    }
+                    if(vertexList.get(num).id.equals(end)){
+                        endName = vertexList.get(num).name;
+                    }
+                }
+                if (begin.equals(s)) {
+                    rote.append(String.format(Locale.getDefault(), "  %d. Walk %.0f meters along %s from '%s' to '%s'.\n"
+                            , i
+                            , g.getEdgeWeight(p)
+                            , edgeMap.get(p.getId()).street
+                            , beginName
+                            , endName));
+                    summary += endName + " - " +shortestPaths.getWeight(end,begin) + " ft \n";
+                    //summary += "From" + begin + "to" + end + "\n";
+                    //summary += "Distance is: " + shortestPaths.getWeight(end, begin) + "\n";
+                    s = end;
+                } else {
+                    rote.append(String.format(Locale.getDefault(), "  %d. Walk %.0f meters along %s from '%s' to '%s'.\n"
+                            , i
+                            , g.getEdgeWeight(p)
+                            , edgeMap.get(p.getId()).street
+                            , endName
+                            , beginName));
+                    summary += beginName + " - " + shortestPaths.getWeight(end, begin) + " ft \n";
+                    //summary += "From" + end + "to" + begin + "\n";
+                    //summary += "Distance is: " + shortestPaths.getWeight(end, begin) + "\n";
+                    s = begin;
+
+                }
                 i++;
             }
-
-            System.out.flush();
-            System.setOut(old);
-            output.add(baos.toString());
-
-            source = temp;
-            b.remove(temp);
+            output.add(rote.toString());
         }
 
-        temp = start;
-        GraphPath<String, IdentifiedWeightedEdge> path = shortestPaths.getPath(source, temp);
-
-//        output.add(shortestPaths.getPath(source, temp).toString());
-//            System.out.println(shortestPaths.getPath(source, temp));
-
-        baos = new ByteArrayOutputStream();
-        ps = new PrintStream(baos);
-        old = System.out;
-        System.setOut(ps);
-        for (IdentifiedWeightedEdge e : path.getEdgeList()) {
-            System.out.printf("  %d. Walk %.0f meters along %s from '%s' to '%s'.\n",
-                    i,
-                    g.getEdgeWeight(e),
-                    edgeMap.get(e.getId()).street,
-                    g.getEdgeSource(e).toString(),
-                    g.getEdgeTarget(e).toString());
-            i++;
-        }
-
-        System.out.flush();
-        System.setOut(old);
-        output.add(baos.toString());
-
-
-
-//        return baos.toString();
-
+        output.add(0, summary);
         return output;
-
     }
-
 }

@@ -32,10 +32,9 @@ import java.util.stream.Collectors;
 @RunWith(AndroidJUnit4.class)
 public class ZooOptimizedRouteTest {
 
-
-
     @Test
     public void complicatedDirectionTest() {
+        /*
         // "source" and "sink" are graph terms for the start and end
         String start = "entrance_exit_gate";
         String goal = "elephant_odyssey";
@@ -164,12 +163,14 @@ public class ZooOptimizedRouteTest {
 
 //        System.out.println(Arrays.stream(combinations(arrs)).toArray().toString());
 //        combinations(arrs);
+       */
 
 
     }
 
     @Test
     public void elephantOdysseyTest() {
+        /*
         // "source" and "sink" are graph terms for the start and end
         String start = "entrance_exit_gate";
         String goal = "elephant_odyssey";
@@ -290,12 +291,7 @@ public class ZooOptimizedRouteTest {
             i++;
         }
 
-
-
-
-
-
-
-
+    */
     }
+
 }

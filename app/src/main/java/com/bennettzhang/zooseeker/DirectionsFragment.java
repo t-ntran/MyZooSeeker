@@ -1,6 +1,7 @@
 package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +24,7 @@ public class DirectionsFragment extends Fragment {
     private Button next;
     private Button back;
     private int step = 0;
+    ArrayList <ZooData.VertexInfo> planList;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -37,9 +39,14 @@ public class DirectionsFragment extends Fragment {
         adapter.setZooData(vertexInfoList);
         exhibits = adapter.getExhibits();
 
-        ArrayList <ZooData.VertexInfo> planList = new ArrayList<>();
+        planList = new ArrayList<>();
         List<String> idList = new ArrayList<>();
+        String Entrance_Exit = "";
         for (int i = 0; i < vertexInfoList.size(); i++) {
+            if(vertexInfoList.get(i).kind.name().equals("GATE")){
+                Log.e("Entrance_Exit", Entrance_Exit);
+                Entrance_Exit = vertexInfoList.get(i).id;
+            }
             if (vertexInfoList.get(i).planned) {
                 planList.add(vertexInfoList.get(i));
                 idList.add(vertexInfoList.get(i).id);
@@ -48,10 +55,12 @@ public class DirectionsFragment extends Fragment {
 
         adapter.setZooData(planList);
 
-        Direction dir = new Direction();
-        String[] arr = idList.toArray(new String[0]);
-        direction = dir.getDirection(arr, "entrance_exit_gate", "entrance_exit_gate");
-        textView.setText(direction.get(step));
+        if(planList.size() != 0) {
+            Direction dir = new Direction();
+            String[] arr = idList.toArray(new String[0]);
+            direction = dir.getDirection(arr, Entrance_Exit, Entrance_Exit);
+            textView.setText(direction.get(step));
+        }
     }
 
     @Override
@@ -73,7 +82,7 @@ public class DirectionsFragment extends Fragment {
     }
 
     private void onNextClicked(View view) {
-        if (step == direction.size() - 1)
+        if (step == direction.size() - 1 || planList.isEmpty())
             return;
 
         textView.setText(direction.get(++step));

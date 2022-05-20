@@ -15,9 +15,11 @@
         <TextView
             android:id="@+id/plan_counter"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
             android:text="TextView"
-            android:textSize="18sp"/>
+            android:textAlignment="center"
+            android:textSize="20sp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/plan_items"

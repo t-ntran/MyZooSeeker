@@ -18,6 +18,7 @@ public class ZooDataViewModel extends AndroidViewModel {
         Context context = getApplication().getApplicationContext();
         ZooDatabase db = ZooDatabase.getSingleton(context);
         zooDataDao = db.zooDataDao();
+        db.storeJsonData(context);
     }
 
     public LiveData<List<ZooData.VertexInfo>> getZooData() {

@@ -11,6 +11,10 @@ import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
+import org.jgrapht.Graph;
+import org.jgrapht.graph.DefaultUndirectedWeightedGraph;
+import org.jgrapht.nio.json.JSONImporter;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -81,45 +85,57 @@ public class ZooData {
     }
 
 
-    public static Map<String, EdgeInfo> loadEdgeInfoJSON(String path) {
-        InputStream inputStream = ZooData.class.getClassLoader().getResourceAsStream(path);
-        Reader reader = new InputStreamReader(inputStream);
+    public static Map<String, EdgeInfo> loadEdgeInfoJSON(Context context,String path) {
+        try {
+            InputStream inputStream = context.getAssets().open(path);
+            Reader reader = new InputStreamReader(inputStream);
 
-        Gson gson = new Gson();
-        Type type = new TypeToken<List<ZooData.EdgeInfo>>(){}.getType();
-        List<ZooData.EdgeInfo> zooData = gson.fromJson(reader, type);
+            Gson gson = new Gson();
+            Type type = new TypeToken<List<ZooData.EdgeInfo>>() {
+            }.getType();
+            List<ZooData.EdgeInfo> zooData = gson.fromJson(reader, type);
 
-        Map<String, ZooData.EdgeInfo> indexedZooData = zooData
-                .stream()
-                .collect(Collectors.toMap(v -> v.id, datum -> datum));
+            Map<String, ZooData.EdgeInfo> indexedZooData = zooData
+                    .stream()
+                    .collect(Collectors.toMap(v -> v.id, datum -> datum));
 
-        return indexedZooData;
+            return indexedZooData;
+        } catch (IOException e){
+            e.printStackTrace();
+            return null;
+        }
+
     }
 
 
-    /* public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(String path) {
-        // Create an empty graph to populate.
-        Graph<String, IdentifiedWeightedEdge> g = new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
+     public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(Context context, String path) {
+        try {
+            // Create an empty graph to populate.
+            Graph<String, IdentifiedWeightedEdge> g = new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
 
-        // Create an importer that can be used to populate our empty graph.
-        JSONImporter<String, IdentifiedWeightedEdge> importer = new JSONImporter<>();
+            // Create an importer that can be used to populate our empty graph.
+            JSONImporter<String, IdentifiedWeightedEdge> importer = new JSONImporter<>();
 
-        // We don't need to convert the vertices in the graph, so we return them as is.
-        importer.setVertexFactory(v -> v);
+            // We don't need to convert the vertices in the graph, so we return them as is.
+            importer.setVertexFactory(v -> v);
 
-        // We need to make sure we set the IDs on our edges from the 'id' attribute.
-        // While this is automatic for vertices, it isn't for edges. We keep the
-        // definition of this in the IdentifiedWeightedEdge class for convenience.
-        importer.addEdgeAttributeConsumer(IdentifiedWeightedEdge::attributeConsumer);
+            // We need to make sure we set the IDs on our edges from the 'id' attribute.
+            // While this is automatic for vertices, it isn't for edges. We keep the
+            // definition of this in the IdentifiedWeightedEdge class for convenience.
+            importer.addEdgeAttributeConsumer(IdentifiedWeightedEdge::attributeConsumer);
 
-        // On Android, you would use context.getAssets().open(path) here like in Lab 5.
-        InputStream inputStream = App.class.getClassLoader().getResourceAsStream(path);
-        Reader reader = new InputStreamReader(inputStream);
+            // On Android, you would use context.getAssets().open(path) here like in Lab 5.
+            InputStream inputStream = context.getAssets().open(path);
+            Reader reader = new InputStreamReader(inputStream);
 
-        // And now we just import it!
-        importer.importGraph(g, reader);
+            // And now we just import it!
+            importer.importGraph(g, reader);
 
-        return g;
+            return g;
+        } catch (IOException e){
+            e.printStackTrace();
+            return null;
+        }
     }
-    */
+
 }
