@@ -1,5 +1,7 @@
 package com.bennettzhang.zooseeker;
 
+import androidx.annotation.NonNull;
+
 import org.jgrapht.Graph;
 import org.jgrapht.GraphPath;
 import org.jgrapht.Graphs;
@@ -28,57 +30,33 @@ import java.util.Map;
 import java.util.Set;
 
 public class Direction {
+    // Zoo nodes (exhibits)
     Map<String, ZooData.EdgeInfo> edgeMap = ZooDatabase.getEdgeMap();
-    //Graph<String, IdentifiedWeightedEdge> graph;
+
+    // Zoo Map
+    Graph<String,IdentifiedWeightedEdge> g = ZooDatabase.getGraph();
+
 
     public List<String> getDirection(String[] visit, String start, String goal) {
-        Graph<String,IdentifiedWeightedEdge> g = ZooDatabase.getGraph();
 
         //Calculating all the possible paths from each vertex
-        DijkstraManyToManyShortestPaths<String, IdentifiedWeightedEdge> manyShortestPaths =
-                new DijkstraManyToManyShortestPaths<>(g);
-        ManyToManyShortestPathsAlgorithm.ManyToManyShortestPaths<String, IdentifiedWeightedEdge> shortestPaths
-                = manyShortestPaths.getManyToManyPaths(g.vertexSet(), g.vertexSet());
+        ManyToManyShortestPathsAlgorithm.ManyToManyShortestPaths<String, IdentifiedWeightedEdge> shortestPaths = JGraph.getShortestPaths(g);
 
         //Making a new completed graph with the new shortest path
-        Graph<String, IdentifiedWeightedEdge> zooGraph =
-                new SimpleWeightedGraph<>(IdentifiedWeightedEdge.class);
-
-        //set -> array in order to iterate through vertices
-        String[] vertices = g.vertexSet().toArray(new String[0]);
-
-        for (int i = 0; i < vertices.length; i++) { //populating zooGraph with all combinations
-            zooGraph.addVertex(vertices[i]);
-            for (int j = i; j < vertices.length; j++) {
-                if(!vertices[i].equals(vertices[j])) {
-                    zooGraph.addVertex(vertices[j]);
-                    zooGraph.setEdgeWeight(zooGraph.addEdge(vertices[i], vertices[j])
-                            , shortestPaths.getWeight(vertices[i], vertices[j]));
-                }
-            }
-        }
+        Graph<String, IdentifiedWeightedEdge> zooGraph = JGraph.getCompleteGraph(g, shortestPaths);
 
         //Creating sub graph os vertices we want to visit
-        Set<String> vertexSubset = new HashSet<>(Arrays.asList(visit));
-        vertexSubset.add(start);
+        Graph<String, IdentifiedWeightedEdge> zooSubGraph = JGraph.getSubGraph(visit, start, zooGraph);
 
-        Graph<String, IdentifiedWeightedEdge> zooSubGraph = new AsSubgraph<>(zooGraph, vertexSubset);
-
-
-        NearestNeighborHeuristicTSP<String, IdentifiedWeightedEdge> tsp = new NearestNeighborHeuristicTSP<>(start);
-        GraphPath<String, IdentifiedWeightedEdge> tour = tsp.getTour(zooSubGraph);
+        // Calculate TSP
+        GraphPath<String, IdentifiedWeightedEdge> tour = JGraph.getTour(start, zooSubGraph);
 
 
-        int i = 1;
+        int step = 1; // step tracker
         String source = start;
         String s = start;
-        String startName = "";
-        List<ZooData.VertexInfo> vertexList = ZooDatabase.getVertexList();
-        for(int num = 0; num < vertexList.size(); num++){
-            if(vertexList.get(num).id.equals(start)){
-                startName = vertexList.get(num).name;
-            }
-        }
+        String startName = getName(start);
+
 
         List<String> output = new LinkedList<>();
 
@@ -101,41 +79,24 @@ public class Direction {
                 String begin = g.getEdgeSource(p);
                 String end = g.getEdgeTarget(p);
 
-                String beginName = "";
-                String endName = "";
-                for(int num = 0; num < vertexList.size(); num++){
-                    if(vertexList.get(num).id.equals(begin)){
-                        beginName = vertexList.get(num).name;
-                    }
-                    if(vertexList.get(num).id.equals(end)){
-                        endName = vertexList.get(num).name;
-                    }
-                }
+                String beginName = getName(begin);
+                String endName = getName(end);
+
                 if (begin.equals(s)) {
-                    rote.append(String.format(Locale.getDefault(), "  %d. Walk %.0f meters along %s from '%s' to '%s'.\n"
-                            , i
-                            , g.getEdgeWeight(p)
-                            , edgeMap.get(p.getId()).street
-                            , beginName
-                            , endName));
+                    rote.append(printDirection(p, step, beginName, endName));
                     summary += endName + " - " +shortestPaths.getWeight(end,begin) + " ft \n";
                     //summary += "From" + begin + "to" + end + "\n";
                     //summary += "Distance is: " + shortestPaths.getWeight(end, begin) + "\n";
                     s = end;
                 } else {
-                    rote.append(String.format(Locale.getDefault(), "  %d. Walk %.0f meters along %s from '%s' to '%s'.\n"
-                            , i
-                            , g.getEdgeWeight(p)
-                            , edgeMap.get(p.getId()).street
-                            , endName
-                            , beginName));
+                    rote.append(printDirection(p, step, endName, beginName));
                     summary += beginName + " - " + shortestPaths.getWeight(end, begin) + " ft \n";
                     //summary += "From" + end + "to" + begin + "\n";
                     //summary += "Distance is: " + shortestPaths.getWeight(end, begin) + "\n";
                     s = begin;
 
                 }
-                i++;
+                step++;
             }
             output.add(rote.toString());
         }
@@ -143,4 +104,27 @@ public class Direction {
         output.add(0, summary);
         return output;
     }
+
+    public String getName(String name) {
+        List<ZooData.VertexInfo> vertexList =  ZooDatabase.getVertexList();
+        for(int num = 0; num < vertexList.size(); num++){
+            if(vertexList.get(num).id.equals(name)){
+                return vertexList.get(num).name;
+            }
+        }
+        return null;
+    }
+
+    public String printDirection(IdentifiedWeightedEdge p, int step, String beginName, String endName) {
+        return String.format(Locale.getDefault(), "  %d. Walk %.0f meters along %s from '%s' to '%s'.\n"
+                , step
+                , g.getEdgeWeight(p)
+                , edgeMap.get(p.getId()).street
+                , endName
+                , beginName);
+    }
+
+
+
+
 }
