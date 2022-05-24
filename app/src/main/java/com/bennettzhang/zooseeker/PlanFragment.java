@@ -1,6 +1,7 @@
 package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
+import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -54,6 +55,7 @@ public class PlanFragment extends Fragment {
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setPlanData);
 
         textView = view.findViewById(R.id.plan_counter);
+        textView.setMovementMethod(new ScrollingMovementMethod());
 
         recyclerView = view.findViewById(R.id.plan_items);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext()));

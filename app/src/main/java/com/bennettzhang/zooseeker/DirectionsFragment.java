@@ -1,6 +1,7 @@
 package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
+import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,12 +20,26 @@ public class DirectionsFragment extends Fragment {
     private ZooDataAdapter adapter;
     private ZooDataViewModel viewModel;
     private static ArrayList<ZooData.VertexInfo> exhibits;
-    private TextView textView;
+    public static TextView directionTextView;
     private List<String> direction;
     private Button next;
     private Button back;
-    private int step = 0;
+    private Button skip;
+    private int index = 0;
+    private String Entrance_Exit;
+    private List<String> exhibitOrder;
+    private Direction dir;
+    public static String detailedDirection;
+    public static String briefDirection;
+    public static boolean brief;
     ArrayList <ZooData.VertexInfo> planList;
+    ArrayList <ZooData.VertexInfo> planDetailList;
+
+
+
+    public ArrayList<ZooData.VertexInfo> getPlanDetailList() {
+        return planDetailList;
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -41,7 +56,7 @@ public class DirectionsFragment extends Fragment {
 
         planList = new ArrayList<>();
         List<String> idList = new ArrayList<>();
-        String Entrance_Exit = "";
+        Entrance_Exit = "";
         for (int i = 0; i < vertexInfoList.size(); i++) {
             if(vertexInfoList.get(i).kind.name().equals("GATE")){
                 Log.e("Entrance_Exit", Entrance_Exit);
@@ -54,13 +69,21 @@ public class DirectionsFragment extends Fragment {
         }
 
         adapter.setZooData(planList);
-
         if(planList.size() != 0) {
-            Direction dir = new Direction();
+            dir = new Direction();
             String[] arr = idList.toArray(new String[0]);
-            direction = dir.getDirection(arr, Entrance_Exit, Entrance_Exit);
-            textView.setText(direction.get(step));
+            exhibitOrder = dir.getDirectionOrder(arr, Entrance_Exit, Entrance_Exit);
+            briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+            detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+            index++;
+            if (brief == true) {
+                directionTextView.setText(briefDirection);
+            }
+            else {
+                directionTextView.setText(detailedDirection);
+            }
         }
+
     }
 
     @Override
@@ -70,28 +93,72 @@ public class DirectionsFragment extends Fragment {
         view = inflater.inflate(R.layout.fragment_directions, container, false);
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setDirectionData);
 
-        step = 0;
-        textView = view.findViewById(R.id.plan_direction);
+        index = 0;
+        directionTextView = view.findViewById(R.id.plan_direction);
+        directionTextView.setMovementMethod(new ScrollingMovementMethod());
         next = view.findViewById(R.id.next);
         back = view.findViewById(R.id.back);
+        skip = view.findViewById(R.id.skip);
 
         next.setOnClickListener(this::onNextClicked);
         back.setOnClickListener(this::onBackClicked);
+        skip.setOnClickListener(this::onSkipClicked);
 
         return view;
     }
 
     private void onNextClicked(View view) {
-        if (step == direction.size() - 1 || planList.isEmpty())
+        if (index == exhibitOrder.size() - 1 || planList.isEmpty())
             return;
-
-        textView.setText(direction.get(++step));
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+        if (brief == true) {
+            directionTextView.setText(briefDirection);
+        }
+        else {
+            directionTextView.setText(detailedDirection);
+        }
+        index++;
     }
 
     private void onBackClicked(View view) {
-        if (step == 0)
+        if (index == 0)
             return;
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index-1));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index-1));
+        if (brief == true) {
+            directionTextView.setText(briefDirection);
+        }
+        else {
+            directionTextView.setText(detailedDirection);
+        }
+        index--;
+    }
 
-        textView.setText(direction.get(--step));
+    //Must update Database (planned boolean)
+    private void onSkipClicked(View view) {
+        if (index == exhibitOrder.size() - 1 || planList.isEmpty())
+            return;
+        String current = exhibitOrder.get(index);
+        List<String> newExhibitOrder = new ArrayList<String>();
+        newExhibitOrder.add(exhibitOrder.get(index));
+        for (int i = index + 2; i < exhibitOrder.size(); i++ ){
+            newExhibitOrder.add(exhibitOrder.get(i));
+        }
+
+        String[] arr = newExhibitOrder.toArray(new String[0]);
+        exhibitOrder = dir.getDirectionOrder(arr, current, Entrance_Exit);
+        index = 0;
+
+        exhibitOrder = dir.getDirectionOrder(arr, Entrance_Exit, Entrance_Exit);
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index+1));
+        index++;
+        if (brief == true) {
+            directionTextView.setText(briefDirection);
+        }
+        else {
+            directionTextView.setText(detailedDirection);
+        }
     }
 }
