@@ -43,7 +43,14 @@ public class Direction {
     Graph<String, IdentifiedWeightedEdge> zooSubGraph;
     GraphPath<String, IdentifiedWeightedEdge> tour;
 
+    List<ZooData.VertexInfo> vertexList =  ZooDatabase.getVertexList();
 
+    /*
+    public Direction(Graph<String,IdentifiedWeightedEdge> g){
+
+    }
+
+     */
     public List<String> getDirectionOrder(String[] visit, String start, String goal) {
         //Calculating all the possible paths from each vertex
        shortestPaths = JGraph.getShortestPaths(g);
@@ -255,7 +262,7 @@ List<String> roteList = new LinkedList<>();
     }
 
     public String getName(String name) {
-        List<ZooData.VertexInfo> vertexList =  ZooDatabase.getVertexList();
+//        List<ZooData.VertexInfo> vertexList =  ZooDatabase.getVertexList();
         for(int num = 0; num < vertexList.size(); num++){
             if(vertexList.get(num).id.equals(name)){
                 return vertexList.get(num).name;
@@ -273,8 +280,8 @@ List<String> roteList = new LinkedList<>();
                 , step
                 , weightEdge
                 , edgeMap.get(p.getId()).street
-                , endName
-                , beginName);
+                , beginName
+                , endName);
     }
 
     public String getSummary(){
@@ -282,7 +289,7 @@ List<String> roteList = new LinkedList<>();
     }
 
     public ZooData.VertexInfo getVertex(String name) {
-        List<ZooData.VertexInfo> vertexList = ZooDatabase.getVertexList();
+//        List<ZooData.VertexInfo> vertexList = ZooDatabase.getVertexList();
         ZooData.VertexInfo vertex = null;
         for(int i = 0; i < vertexList.size(); i++){
             if(vertexList.get(i).name == name) {
