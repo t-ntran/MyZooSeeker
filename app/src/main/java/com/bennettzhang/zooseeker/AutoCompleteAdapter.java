@@ -32,9 +32,9 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     private final ListFilter listFilter = new ListFilter();
     private final LayoutInflater inflater;
     private String searchLowerCase = "";
-    private Consumer<ZooData.VertexInfo> onCheckBoxClicked;
+    private Consumer<Exhibit> onCheckBoxClicked;
 
-    public AutoCompleteAdapter(Context context, int resource, List<ZooData.VertexInfo> exhibits,
+    public AutoCompleteAdapter(Context context, int resource, List<Exhibit> exhibits,
                                List<String> exhibitNames, String searchText) {
         super(context, resource, exhibitNames);
 
@@ -101,7 +101,7 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
         return view;
     }
 
-    public void setOnCheckBoxClicked(Consumer<ZooData.VertexInfo> onCheckBoxClicked) {
+    public void setOnCheckBoxClicked(Consumer<Exhibit> onCheckBoxClicked) {
         this.onCheckBoxClicked = onCheckBoxClicked;
     }
 
@@ -223,10 +223,10 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
     }
 
     private static class VertexInfo {
-        public ZooData.VertexInfo vertexInfo;
+        public Exhibit vertexInfo;
         public String tag;
 
-        public VertexInfo(ZooData.VertexInfo vertexInfo) {
+        public VertexInfo(Exhibit vertexInfo) {
             this.vertexInfo = vertexInfo;
             this.tag = null;
         }

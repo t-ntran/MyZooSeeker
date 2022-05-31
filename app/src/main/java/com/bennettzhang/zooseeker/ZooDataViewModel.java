@@ -10,7 +10,7 @@ import androidx.lifecycle.LiveData;
 import java.util.List;
 
 public class ZooDataViewModel extends AndroidViewModel {
-    private LiveData<List<ZooData.VertexInfo>> zooData;
+    private LiveData<List<Exhibit>> zooData;
     private final ZooDataDao zooDataDao;
 
     public ZooDataViewModel(@NonNull Application application) {
@@ -18,10 +18,12 @@ public class ZooDataViewModel extends AndroidViewModel {
         Context context = getApplication().getApplicationContext();
         ZooDatabase db = ZooDatabase.getSingleton(context);
         zooDataDao = db.zooDataDao();
-        db.storeJsonData(context);
+        new ZooData(context);
+//        zd.storeJsonData(context);
+//        db.storeJsonData(context);
     }
 
-    public LiveData<List<ZooData.VertexInfo>> getZooData() {
+    public LiveData<List<Exhibit>> getZooData() {
         if (zooData == null)
             loadUsers();
 
@@ -32,17 +34,17 @@ public class ZooDataViewModel extends AndroidViewModel {
         zooData = zooDataDao.getAllLive();
     }
 
-    public void togglePlanned(ZooData.VertexInfo zooData) {
+    public void togglePlanned(Exhibit zooData) {
         zooData.planned = !zooData.planned;
         zooDataDao.update(zooData);
     }
 
-    public void addPlanned(ZooData.VertexInfo zooData){
+    public void addPlanned(Exhibit zooData){
         zooData.planned = true;
         zooDataDao.update(zooData);
     }
 
-    public void removePlanned(ZooData.VertexInfo zooData){
+    public void removePlanned(Exhibit zooData){
         zooData.planned = false;
         zooDataDao.update(zooData);
     }

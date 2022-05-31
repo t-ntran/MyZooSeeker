@@ -9,29 +9,32 @@ import androidx.room.Update;
 
 import java.util.List;
 
+/**
+ * A Data Access Object (DAO) interface that provides access to the underlying database.
+ */
 @Dao
-public interface ZooDataDao {
+interface ZooDataDao {
     @Insert
-    void insert(ZooData.VertexInfo vertex_table);
+    void insert(Exhibit vertex_table);
 
     @Insert
-    void insertAll(List<ZooData.VertexInfo> vertexInfoMap);
+    void insertAll(List<Exhibit> vertexInfoMap);
 
-    //@Query("SELECT zooData.vertexInfo.name + 1 FROM vertex_table ORDER BY `name` DESC LIMIT 1")
-    //int getOrderForAppend();
+//    @Query("SELECT zooData.vertexInfo.name + 1 FROM vertex_table ORDER BY `name` DESC LIMIT 1")
+//    int getOrderForAppend();
 
     @Query("SELECT * FROM vertex_table WHERE `id`=:id")
-    ZooData.VertexInfo get(String id);
+    Exhibit get(String id);
 
     @Query("SELECT * FROM vertex_table ORDER BY name")
-    List<ZooData.VertexInfo> getAll();
+    List<Exhibit> getAll();
 
     @Query("SELECT * FROM vertex_table ORDER BY name")
-    LiveData<List<ZooData.VertexInfo>> getAllLive();
+    LiveData<List<Exhibit>> getAllLive();
 
     @Update
-    int update(ZooData.VertexInfo vertexInfo);
+    int update(Exhibit vertexInfo);
 
     @Delete
-    int delete(ZooData.VertexInfo vertexInfo);
+    int delete(Exhibit vertexInfo);
 }

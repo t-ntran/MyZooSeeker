@@ -24,7 +24,7 @@ public class AddExhibitFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
     }
 
-    private void setZooData(List<ZooData.VertexInfo> exhibits) {
+    private void setZooData(List<Exhibit> exhibits) {
         searchBox = view.findViewById(R.id.search_box);
 
         exhibits = exhibits.stream()
@@ -32,10 +32,10 @@ public class AddExhibitFragment extends Fragment {
                 .collect(Collectors.toList());
 
         //if (autoCompleteAdapter == null) {
-            autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
-                    R.layout.layout_item_autocomplete, exhibits,
-                    exhibits.stream().map(e -> e.name).collect(Collectors.toList()),
-                    searchBox.getText().toString());
+        autoCompleteAdapter = new AutoCompleteAdapter(getContext(),
+                R.layout.layout_item_autocomplete, exhibits,
+                exhibits.stream().map(e -> e.name).collect(Collectors.toList()),
+                searchBox.getText().toString());
         //}
 
         searchBox.setAdapter(autoCompleteAdapter);

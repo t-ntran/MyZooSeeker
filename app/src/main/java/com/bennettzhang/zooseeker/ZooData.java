@@ -3,6 +3,7 @@ package com.bennettzhang.zooseeker;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import androidx.room.TypeConverters;
@@ -25,99 +26,68 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class ZooData {
+    private static Map<String, Exhibit> exhibitList;
+    private static Map<String, Trail> trailMap;
+    //    private static Graph<String, IdentifiedWeightedEdge> graph;
+    private static Zoo zooGraph;
 
-    @Entity(tableName = "vertex_table")
-    public static class VertexInfo {
-        public VertexInfo(@NonNull String id, @NonNull Kind kind, String name) {
-            this.id = id;
-            this.kind = kind;
-            this.name = name;
-        }
-
-        public enum Kind {
-            // The SerializedName annotation tells GSON how to convert
-            // from the strings in our JSON to this Enum.
-            @SerializedName("gate") GATE,
-            @SerializedName("exhibit") EXHIBIT,
-            @SerializedName("intersection") INTERSECTION
-        }
-
-        @PrimaryKey
-        @NonNull
-        public String id;
-
-        @NonNull
-        public Kind kind;
-        public String name;
-
-        @TypeConverters({Converters.class})
-        public List<String> tags;
-
-        public boolean planned = false;
-
-        @Override
-        @NonNull
-        public String toString() {
-            return "ZooDataItem{" +
-                    "id=" + id +
-                    ", kind='" + kind + '\'' +
-                    ", name=" + name +
-                    '}';
-        }
+    public ZooData(Context context) {
+        exhibitList = loadVertexInfoJSON(context, "exhibit_info.json");
+        trailMap = loadEdgeInfoJSON(context, "trail_info.json");
+//        graph = loadZooGraphJSON(context, "zoo_graph.json");
+        zooGraph = new Zoo(loadZooGraphJSON(context, "zoo_graph.json"));
     }
 
-    public static class EdgeInfo {
-        public String id;
-        public String street;
-    }
-
-    public static List<VertexInfo> loadVertexInfoJSON(Context context, String path) {
+    @Nullable
+    public static Map<String, Exhibit> loadVertexInfoJSON(@NonNull Context context, String path) {
         try {
             InputStream input = context.getAssets().open(path);
             Reader reader = new InputStreamReader(input);
             Gson gson = new Gson();
-            Type type = new TypeToken<List<ZooData.VertexInfo>>(){}.getType();
-            return gson.fromJson(reader, type);
-        } catch (IOException e){
+            Type type = new TypeToken<List<Exhibit>>() {
+            }.getType();
+            List<Exhibit> exhibitList = gson.fromJson(reader, type);
+
+            return exhibitList
+                    .stream()
+                    .collect(Collectors.toMap(vertex -> vertex.id, datum -> datum));
+        } catch (IOException e) {
             e.printStackTrace();
             return null;
         }
     }
 
-
-    public static Map<String, EdgeInfo> loadEdgeInfoJSON(Context context,String path) {
+    @Nullable
+    public static Map<String, Trail> loadEdgeInfoJSON(@NonNull Context context, String path) {
         try {
             InputStream inputStream = context.getAssets().open(path);
             Reader reader = new InputStreamReader(inputStream);
 
             Gson gson = new Gson();
-            Type type = new TypeToken<List<ZooData.EdgeInfo>>() {
+            Type type = new TypeToken<List<Trail>>() {
             }.getType();
-            List<ZooData.EdgeInfo> zooData = gson.fromJson(reader, type);
+            List<Trail> trailList = gson.fromJson(reader, type);
 
-            Map<String, ZooData.EdgeInfo> indexedZooData = zooData
+            return trailList
                     .stream()
-                    .collect(Collectors.toMap(v -> v.id, datum -> datum));
-
-            return indexedZooData;
-        } catch (IOException e){
+                    .collect(Collectors.toMap(edge -> edge.id, datum -> datum));
+        } catch (IOException e) {
             e.printStackTrace();
             return null;
         }
-
     }
 
-
-     public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(Context context, String path) {
+    @Nullable
+    public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(@NonNull Context context, String path) {
         try {
             // Create an empty graph to populate.
-            Graph<String, IdentifiedWeightedEdge> g = new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
+            Graph<String, IdentifiedWeightedEdge> graph = new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
 
             // Create an importer that can be used to populate our empty graph.
             JSONImporter<String, IdentifiedWeightedEdge> importer = new JSONImporter<>();
 
             // We don't need to convert the vertices in the graph, so we return them as is.
-            importer.setVertexFactory(v -> v);
+            importer.setVertexFactory(vertex -> vertex);
 
             // We need to make sure we set the IDs on our edges from the 'id' attribute.
             // While this is automatic for vertices, it isn't for edges. We keep the
@@ -129,13 +99,26 @@ public class ZooData {
             Reader reader = new InputStreamReader(inputStream);
 
             // And now we just import it!
-            importer.importGraph(g, reader);
+            importer.importGraph(graph, reader);
 
-            return g;
-        } catch (IOException e){
+            return graph;
+        } catch (IOException e) {
             e.printStackTrace();
             return null;
         }
+    }
+
+
+    static Map<String, Exhibit> getVertexList() {
+        return exhibitList;
+    }
+
+    static Map<String, Trail> getEdgeMap() {
+        return trailMap;
+    }
+
+    static Zoo getGraph() {
+        return zooGraph;
     }
 
 }

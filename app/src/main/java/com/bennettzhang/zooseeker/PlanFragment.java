@@ -19,7 +19,7 @@ public class PlanFragment extends Fragment {
     private View view;
     private ZooDataAdapter adapter;
     private ZooDataViewModel viewModel;
-    private static ArrayList<ZooData.VertexInfo> exhibits;
+    private static ArrayList<Exhibit> exhibits;
     private RecyclerView recyclerView;
     private TextView textView;
 
@@ -33,11 +33,11 @@ public class PlanFragment extends Fragment {
         adapter.setOnDeletedBoxClicked(viewModel::removePlanned);
     }
 
-    private void setPlanData(List<ZooData.VertexInfo> vertexInfoList) {
+    private void setPlanData(List<Exhibit> vertexInfoList) {
         adapter.setZooData(vertexInfoList);
         exhibits = adapter.getExhibits();
 
-        ArrayList <ZooData.VertexInfo> planList = new ArrayList<>();
+        ArrayList <Exhibit> planList = new ArrayList<>();
         for (int i = 0; i < vertexInfoList.size(); i++) {
             if (vertexInfoList.get(i).planned)
                 planList.add(vertexInfoList.get(i));

@@ -16,30 +16,30 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHolder> {
-    private List<ZooData.VertexInfo> zooData = Collections.emptyList();
-    private BiConsumer<ZooData.VertexInfo, String> onTextEditedHandler;
-    private Consumer<ZooData.VertexInfo> onDeletedBoxClicked;
-    private ArrayList<ZooData.VertexInfo> exhibits;
+    private List<Exhibit> zooData = Collections.emptyList();
+    private BiConsumer<Exhibit, String> onTextEditedHandler;
+    private Consumer<Exhibit> onDeletedBoxClicked;
+    private ArrayList<Exhibit> exhibits;
 
-    public void setZooData(List<ZooData.VertexInfo> newZooData) {
+    public void setZooData(List<Exhibit> newZooData) {
         this.zooData.clear();
         this.zooData = newZooData;
-        this.exhibits = (ArrayList<ZooData.VertexInfo>) newZooData.stream().
+        this.exhibits = (ArrayList<Exhibit>) newZooData.stream().
                 filter(e -> e.kind.toString().equals("EXHIBIT"))
                 .collect(Collectors.toList());
 
         notifyDataSetChanged();
     }
 
-    public void setOnDeletedBoxClicked(Consumer<ZooData.VertexInfo> onDeletedBoxClicked) {
+    public void setOnDeletedBoxClicked(Consumer<Exhibit> onDeletedBoxClicked) {
         this.onDeletedBoxClicked = onDeletedBoxClicked;
     }
 
-    public void setOnTextEditedHandler(BiConsumer<ZooData.VertexInfo, String> onTextEdited) {
+    public void setOnTextEditedHandler(BiConsumer<Exhibit, String> onTextEdited) {
         this.onTextEditedHandler = onTextEdited;
     }
 
-    public ArrayList<ZooData.VertexInfo> getExhibits() {
+    public ArrayList<Exhibit> getExhibits() {
         return this.exhibits;
     }
 
@@ -71,7 +71,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView textView;
-        private ZooData.VertexInfo zooData;
+        private Exhibit zooData;
         private ImageButton delete_btn;
 
         public ViewHolder(@NonNull View itemView) {
@@ -85,11 +85,11 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
             });
         }
 
-        public ZooData.VertexInfo getZooData() { return zooData; }
+        public Exhibit getZooData() { return zooData; }
         public String getZooDataName() { return zooData.name; }
-        public ZooData.VertexInfo.Kind getZooDataKind() { return zooData.kind; }
+        public Exhibit.Kind getZooDataKind() { return zooData.kind; }
 
-        public void setZooData(ZooData.VertexInfo zooData) {
+        public void setZooData(Exhibit zooData) {
             this.zooData = zooData;
             this.textView.setText(zooData.name);
 

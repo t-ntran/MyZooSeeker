@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="65dp"
     android:paddingStart="30dp"
-    android:paddingEnd="20dp">
+    android:paddingEnd="15dp">
 
     <TextView
         android:id="@+id/planned_exhibit"
@@ -15,13 +15,13 @@
         android:textSize="20sp" />
 
     <ImageButton
-        android:id="@+id/deleteImageView"
         style="?android:buttonBarButtonStyle"
+        android:id="@+id/deleteImageView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:contentDescription="@string/delete_description"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
         app:srcCompat="@drawable/ic_delete" />
 </LinearLayout>
