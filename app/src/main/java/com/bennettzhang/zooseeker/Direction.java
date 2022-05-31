@@ -1,10 +1,13 @@
 package com.bennettzhang.zooseeker;
 
+import android.util.Log;
+
 import com.google.common.collect.ImmutableSet;
 
 import org.jgrapht.GraphPath;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -63,6 +66,41 @@ public class Direction {
         }
         return exhibitOrder;
 
+    }
+
+    public String getSummary(List<Exhibit> exhibits) {
+        List<String> plan = new ArrayList<>();
+
+        for (int i = 0; i < exhibits.size(); i++) {
+            if (exhibits.get(i).planned) {
+                Log.e("Exhibits", exhibits.get(i).name);
+                plan.add(exhibits.get(i).id);
+            }
+        }
+
+        // You need to manual add the start exhibit (vertex)
+        plan.add("entrance_exit_gate");
+
+        List<String> plannedOrder = getDirectionOrder(new HashSet<>(plan),
+                "entrance_exit_gate", "entrance_exit_gate");
+
+        StringBuilder summary = new StringBuilder("");
+
+        if((plannedOrder.size() == 2))
+            return "Please go back and add exhibits to Plan";
+
+        summary.append(ZooData.getVertexList().get(plannedOrder.get(0)).name + "\n");
+
+        for (int i = 1; i < plannedOrder.size() -1; i++) {
+            String name = ZooData.getVertexList().get(plannedOrder.get(i)).name;
+            Log.e("Exhibit name", name);
+            summary.append(name + " - ");
+            double weight = ZooData.getGraph().zooShortestPath.getPathWeight("entrance_exit_gate", plannedOrder.get(i));
+            summary.append(weight + "ft \n");
+        }
+
+        summary.append(ZooData.getVertexList().get(plannedOrder.get(plannedOrder.size() -1)).name);
+        return summary.toString();
     }
 
     /**

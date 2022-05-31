@@ -7,14 +7,28 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import java.util.List;
 
 public class PlanFragment extends Fragment {
     private View view;
     private TextView summaryTextView;
+    private ZooDataViewModel viewModel;
+    private ZooDataAdapter adapter;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
+        adapter = new ZooDataAdapter();
+        adapter.setHasStableIds(true);
+        viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
+    }
+
+    public void setSummary(List<Exhibit> exhibit) {
+        Direction direction = new Direction();
+        summaryTextView.setText(direction.getSummary(exhibit));
     }
 
     @Override
@@ -24,8 +38,8 @@ public class PlanFragment extends Fragment {
         view = inflater.inflate(R.layout.fragment_plan, container, false);
         summaryTextView = view.findViewById(R.id.summary_text_view);
 
-        Direction direction = new Direction();
-        summaryTextView.setText(direction.getSummary());
+        viewModel.getZooData().observe(getViewLifecycleOwner(), this::setSummary);
+
 
         return view;
     }
