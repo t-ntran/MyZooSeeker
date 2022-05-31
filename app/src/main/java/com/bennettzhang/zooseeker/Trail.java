@@ -21,12 +21,12 @@ public class Trail {
     @ColumnInfo(name = "id")
     @SerializedName("id")
     @NonNull
-    public final String id;
+    final String id;
 
     @ColumnInfo(name = "street")
     @SerializedName("street")
     @NonNull
-    public final String street;
+    final String street;
 
     public Trail(@NonNull String id,
                  @NonNull String street) {

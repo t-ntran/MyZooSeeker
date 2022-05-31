@@ -17,11 +17,14 @@ public class LocationPermissionChecker {
 
     public LocationPermissionChecker(ComponentActivity activity) {
         this.activity = activity;
-        requestPermissionLauncher = activity.registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), perms -> {
-            perms.forEach((perm, isGranted) -> {
-                Log.i("LAB7", String.format("Permission %s granted: %s", perm, isGranted));
-            });
-        });
+        requestPermissionLauncher = activity.registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(), perms -> {
+                    perms.forEach((perm, isGranted) -> {
+                        Log.i("ZooSeeker",
+                                String.format("Permission %s granted: %s",
+                                        perm, isGranted));
+                    });
+                });
     }
 
     public boolean ensurePermissions() {

@@ -9,7 +9,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 
 
@@ -38,7 +38,9 @@ abstract class ZooDatabase extends RoomDatabase {
                         Executors.newSingleThreadScheduledExecutor().execute(() ->
                                 getSingleton(context)
                                         .zooDataDao()
-                                        .insertAll(new ArrayList<>(ZooData.getVertexList().values())));
+                                        .insertAll(
+                                                new CopyOnWriteArrayList<>(ZooData.getVertexList()
+                                                        .values())));
                     }
                 })
                 .build();

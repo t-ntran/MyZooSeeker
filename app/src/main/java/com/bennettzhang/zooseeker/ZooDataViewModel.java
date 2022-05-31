@@ -9,6 +9,10 @@ import androidx.lifecycle.LiveData;
 
 import java.util.List;
 
+
+/**
+ * A ViewModel class designed to store and manage UI-related data
+ */
 public class ZooDataViewModel extends AndroidViewModel {
     private LiveData<List<Exhibit>> zooData;
     private final ZooDataDao zooDataDao;
@@ -18,14 +22,13 @@ public class ZooDataViewModel extends AndroidViewModel {
         Context context = getApplication().getApplicationContext();
         ZooDatabase db = ZooDatabase.getSingleton(context);
         zooDataDao = db.zooDataDao();
-        new ZooData(context);
-//        zd.storeJsonData(context);
-//        db.storeJsonData(context);
+        ZooData.initZooData(context);
     }
 
     public LiveData<List<Exhibit>> getZooData() {
-        if (zooData == null)
+        if (zooData == null) {
             loadUsers();
+        }
 
         return zooData;
     }
@@ -34,19 +37,27 @@ public class ZooDataViewModel extends AndroidViewModel {
         zooData = zooDataDao.getAllLive();
     }
 
-    public void togglePlanned(Exhibit zooData) {
-        zooData.planned = !zooData.planned;
-        zooDataDao.update(zooData);
+    public void togglePlanned(Exhibit exhibit) {
+        exhibit.planned = !exhibit.planned;
+        zooDataDao.update(exhibit);
     }
 
-    public void addPlanned(Exhibit zooData){
-        zooData.planned = true;
-        zooDataDao.update(zooData);
+    public void addPlanned(Exhibit exhibit) {
+        exhibit.planned = true;
+        zooDataDao.update(exhibit);
     }
 
-    public void removePlanned(Exhibit zooData){
-        zooData.planned = false;
-        zooDataDao.update(zooData);
+    public void removePlanned(Exhibit exhibit) {
+        exhibit.planned = false;
+        zooDataDao.update(exhibit);
+    }
+
+    public void clearAll(List<Exhibit> exhibitList) {
+        for (int i = 0; i < exhibitList.size(); i++) {
+            exhibitList.get(i).planned = false;
+        }
+
+        zooDataDao.updateAll(exhibitList);
     }
 
     /*

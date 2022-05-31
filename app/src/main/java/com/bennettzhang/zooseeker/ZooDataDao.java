@@ -15,26 +15,29 @@ import java.util.List;
 @Dao
 interface ZooDataDao {
     @Insert
-    void insert(Exhibit vertex_table);
+    void insert(Exhibit exhibit);
 
     @Insert
-    void insertAll(List<Exhibit> vertexInfoMap);
+    void insertAll(List<Exhibit> exhibitList);
 
 //    @Query("SELECT zooData.vertexInfo.name + 1 FROM vertex_table ORDER BY `name` DESC LIMIT 1")
 //    int getOrderForAppend();
 
-    @Query("SELECT * FROM vertex_table WHERE `id`=:id")
+    @Query("SELECT * FROM exhibit WHERE `id`=:id")
     Exhibit get(String id);
 
-    @Query("SELECT * FROM vertex_table ORDER BY name")
+    @Query("SELECT * FROM exhibit ORDER BY name")
     List<Exhibit> getAll();
 
-    @Query("SELECT * FROM vertex_table ORDER BY name")
+    @Query("SELECT * FROM exhibit ORDER BY name")
     LiveData<List<Exhibit>> getAllLive();
 
     @Update
-    int update(Exhibit vertexInfo);
+    int update(Exhibit exhibit);
+
+    @Update
+    int updateAll(List<Exhibit> exhibitList);
 
     @Delete
-    int delete(Exhibit vertexInfo);
+    int delete(Exhibit exhibit);
 }

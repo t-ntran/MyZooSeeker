@@ -70,7 +70,9 @@ public class LocationModel extends AndroidViewModel {
     }
 
     void removeLocationProviderSource() {
-        if (locationProviderSource == null) return;
+        if (locationProviderSource == null) {
+            return;
+        }
         lastKnownCoords.removeSource(locationProviderSource);
     }
 

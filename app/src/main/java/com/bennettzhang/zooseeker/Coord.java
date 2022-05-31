@@ -9,13 +9,13 @@ import com.google.android.gms.maps.model.LatLng;
 
 
 public class Coord {
+    final double lat;
+    final double lng;
+
     public Coord(double lat, double lng) {
         this.lat = lat;
         this.lng = lng;
     }
-
-    public final double lat;
-    public final double lng;
 
     public static Coord of(double lat, double lng) {
         return new Coord(lat, lng);
@@ -25,18 +25,22 @@ public class Coord {
         return Coord.of(latLng.latitude, latLng.longitude);
     }
 
-    public LatLng toLatLng() {
-        return new LatLng(lat, lng);
-    }
-
     public static Coord fromLocation(Location location) {
         return Coord.of(location.getLatitude(), location.getLongitude());
     }
 
+    public LatLng toLatLng() {
+        return new LatLng(lat, lng);
+    }
+
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         Coord coord = (Coord) o;
         return Double.compare(coord.lat, lat) == 0 && Double.compare(coord.lng, lng) == 0;
     }

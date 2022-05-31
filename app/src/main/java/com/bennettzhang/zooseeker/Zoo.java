@@ -3,7 +3,6 @@ package com.bennettzhang.zooseeker;
 
 import androidx.annotation.NonNull;
 
-import com.google.common.annotations.Beta;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Sets;
 
@@ -13,15 +12,12 @@ import org.jgrapht.Graphs;
 import org.jgrapht.alg.interfaces.HamiltonianCycleAlgorithm;
 import org.jgrapht.alg.interfaces.ShortestPathAlgorithm;
 import org.jgrapht.alg.shortestpath.CHManyToManyShortestPaths;
-import org.jgrapht.alg.tour.GreedyHeuristicTSP;
-import org.jgrapht.alg.tour.NearestInsertionHeuristicTSP;
 import org.jgrapht.alg.tour.NearestNeighborHeuristicTSP;
 import org.jgrapht.graph.AsSubgraph;
 import org.jgrapht.graph.SimpleWeightedGraph;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Executors;
 
 class Zoo {
     Graph<String, IdentifiedWeightedEdge> zooGraph;
@@ -70,17 +66,13 @@ class Zoo {
         return tsp.getTour(graph);
     }
 
-    ShortestPathAlgorithm<String, IdentifiedWeightedEdge> getAllShortestPaths(Graph<String, IdentifiedWeightedEdge> graph) {
+    ShortestPathAlgorithm<String, IdentifiedWeightedEdge> getAllShortestPaths(
+            Graph<String, IdentifiedWeightedEdge> graph) {
         return new CHManyToManyShortestPaths<>(graph);
     }
 
     List<String> getExhibitVisitOrder(Set<String> exhibitsToVisit, String start) {
         return getTour(getSubGraph(exhibitsToVisit), start).getVertexList();
     }
-
-
-
-
-
 
 }

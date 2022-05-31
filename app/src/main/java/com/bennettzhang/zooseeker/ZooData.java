@@ -4,12 +4,8 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
-import androidx.room.TypeConverters;
 
 import com.google.gson.Gson;
-import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import org.jgrapht.Graph;
@@ -26,13 +22,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class ZooData {
-    private static Map<String, Exhibit> exhibitList;
+    private static Map<String, Exhibit> exhibitMap;
     private static Map<String, Trail> trailMap;
     //    private static Graph<String, IdentifiedWeightedEdge> graph;
     private static Zoo zooGraph;
 
-    public ZooData(Context context) {
-        exhibitList = loadVertexInfoJSON(context, "exhibit_info.json");
+
+    public static void initZooData(Context context) {
+        exhibitMap = loadVertexInfoJSON(context, "exhibit_info.json");
         trailMap = loadEdgeInfoJSON(context, "trail_info.json");
 //        graph = loadZooGraphJSON(context, "zoo_graph.json");
         zooGraph = new Zoo(loadZooGraphJSON(context, "zoo_graph.json"));
@@ -78,10 +75,13 @@ public class ZooData {
     }
 
     @Nullable
-    public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(@NonNull Context context, String path) {
+    public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(
+            @NonNull Context context,
+            String path) {
         try {
             // Create an empty graph to populate.
-            Graph<String, IdentifiedWeightedEdge> graph = new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
+            Graph<String, IdentifiedWeightedEdge> graph =
+                    new DefaultUndirectedWeightedGraph<>(IdentifiedWeightedEdge.class);
 
             // Create an importer that can be used to populate our empty graph.
             JSONImporter<String, IdentifiedWeightedEdge> importer = new JSONImporter<>();
@@ -110,7 +110,7 @@ public class ZooData {
 
 
     static Map<String, Exhibit> getVertexList() {
-        return exhibitList;
+        return exhibitMap;
     }
 
     static Map<String, Trail> getEdgeMap() {

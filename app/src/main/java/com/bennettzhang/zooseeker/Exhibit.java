@@ -17,7 +17,7 @@ import java.io.Writer;
 import java.lang.reflect.Type;
 import java.util.List;
 
-@Entity(tableName = "vertex_table")
+@Entity(tableName = "exhibit")
 public class Exhibit {
     /**
      * Load ZooNode's from a JSON file (such as vertex_info.json).
@@ -54,38 +54,38 @@ public class Exhibit {
     @ColumnInfo(name = "id")
     @SerializedName("id")
     @NonNull
-    public String id;
+    String id;
 
     @ColumnInfo(name = "group_id")
     @SerializedName("group_id")
     @Nullable
-    public String groupId;
+    String groupId;
 
     @ColumnInfo(name = "kind")
     @SerializedName("kind")
     @NonNull
-    public Kind kind;
+    Kind kind;
 
     @ColumnInfo(name = "name")
     @SerializedName("name")
     @NonNull
-    public String name;
+    String name;
 
     @ColumnInfo(name = "tags")
     @SerializedName("tags")
     @TypeConverters({Converters.class})
     @NonNull
-    public List<String> tags;
+    List<String> tags;
 
     @ColumnInfo(name = "lat")
     @SerializedName("lat")
-    public Double lat;
+    Double lat;
 
     @ColumnInfo(name = "lng")
     @SerializedName("lng")
-    public Double lng;
+    Double lng;
 
-    public boolean planned = false;
+    boolean planned = false;
 
     public boolean isExhibit() {
         return kind.equals(Kind.EXHIBIT);

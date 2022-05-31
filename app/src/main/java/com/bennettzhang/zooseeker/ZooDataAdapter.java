@@ -72,7 +72,7 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView textView;
         private Exhibit zooData;
-        private ImageButton delete_btn;
+        private final ImageButton delete_btn;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -80,14 +80,16 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
             this.delete_btn = itemView.findViewById(R.id.deleteImageView);
 
             this.delete_btn.setOnClickListener(view -> {
-                if (onDeletedBoxClicked == null) return;
+                if (onDeletedBoxClicked == null) {
+                    return;
+                }
                 onDeletedBoxClicked.accept(zooData);
             });
         }
 
-        public Exhibit getZooData() { return zooData; }
-        public String getZooDataName() { return zooData.name; }
-        public Exhibit.Kind getZooDataKind() { return zooData.kind; }
+        public Exhibit getZooData() {
+            return zooData;
+        }
 
         public void setZooData(Exhibit zooData) {
             this.zooData = zooData;
@@ -95,6 +97,14 @@ public class ZooDataAdapter extends RecyclerView.Adapter<ZooDataAdapter.ViewHold
 
             //CheckBox checkBox = textView.findViewById(R.id.completed);
             //checkBox.setChecked(todoItem.completed);
+        }
+
+        public String getZooDataName() {
+            return zooData.name;
+        }
+
+        public Exhibit.Kind getZooDataKind() {
+            return zooData.kind;
         }
     }
 }

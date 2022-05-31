@@ -1,50 +1,20 @@
 package com.bennettzhang.zooseeker;
 
 import android.os.Bundle;
-import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class PlanFragment extends Fragment {
     private View view;
-    private ZooDataAdapter adapter;
-    private ZooDataViewModel viewModel;
-    private static ArrayList<Exhibit> exhibits;
-    private RecyclerView recyclerView;
-    private TextView textView;
+    private TextView summaryTextView;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        adapter = new ZooDataAdapter();
-        adapter.setHasStableIds(true);
-        viewModel = new ViewModelProvider(this).get(ZooDataViewModel.class);
-        adapter.setOnDeletedBoxClicked(viewModel::removePlanned);
-    }
-
-    private void setPlanData(List<Exhibit> vertexInfoList) {
-        adapter.setZooData(vertexInfoList);
-        exhibits = adapter.getExhibits();
-
-        ArrayList <Exhibit> planList = new ArrayList<>();
-        for (int i = 0; i < vertexInfoList.size(); i++) {
-            if (vertexInfoList.get(i).planned)
-                planList.add(vertexInfoList.get(i));
-        }
-
-        textView.setText("Number of Exhibits Planned: " + planList.size());
-        adapter.setZooData(planList);
     }
 
     @Override
@@ -52,14 +22,11 @@ public class PlanFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         view = inflater.inflate(R.layout.fragment_plan, container, false);
-        viewModel.getZooData().observe(getViewLifecycleOwner(), this::setPlanData);
+        summaryTextView = view.findViewById(R.id.summary_text_view);
 
-        textView = view.findViewById(R.id.plan_counter);
-        textView.setMovementMethod(new ScrollingMovementMethod());
+        Direction direction = new Direction();
+        summaryTextView.setText(direction.getSummary());
 
-        recyclerView = view.findViewById(R.id.plan_items);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext()));
-        recyclerView.setAdapter(adapter);
         return view;
     }
 }
