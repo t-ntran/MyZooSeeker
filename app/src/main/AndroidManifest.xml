@@ -19,12 +19,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ZooSeeker">
+<!--        <activity-->
+<!--            android:name="com.bennettzhang.zooseeker.MainActivity"-->
+<!--            android:exported="false" />-->
         <activity
             android:name="com.bennettzhang.zooseeker.MainActivity"
-            android:exported="false" />
-        <activity
-            android:name="com.bennettzhang.zooseeker.SplashScreenActivity"
-            android:theme="@style/SplashTheme"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
