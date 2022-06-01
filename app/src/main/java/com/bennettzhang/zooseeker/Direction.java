@@ -131,11 +131,11 @@ public class Direction {
 
             rote.append(printDirection(path.getEdgeList().get(i), graph.zooGraph.getEdgeWeight(path.getEdgeList().get(i)), step, vertexList.get(begin).name, vertexList.get(end).name));
             summary += vertexList.get(end) + " - " + graph.zooShortestPath.getPathWeight(end, begin) + " ft \n";
-            if(vertexList.get(end).isGroup()){
+            if(vertexList.get(end).isGroup() && i == path.getLength()-1){
                 rote.append(getGroupMembers(end,groupAnimals));
             }
+            step++;
         }
-        step++;
         return rote.toString();
     }
 
@@ -164,7 +164,7 @@ public class Direction {
         return groupMembers;
     }
 
-    public String getBriefDirection(String source, String sink) {
+    public String getBriefDirection(String source, String sink,List<String> groupAnimals) {
         Map<String, Exhibit> exhibitMap = ZooData.getVertexList();
         Map<String, Trail> trailMap = ZooData.getEdgeMap();
         Zoo zooGraph = ZooData.getGraph();
@@ -192,6 +192,9 @@ public class Direction {
 
             rote.append(printDirection(path.getEdgeList().get(i), zooGraph.zooShortestPath.getPathWeight(begin, end), step, exhibitMap.get(begin).name, exhibitMap.get(end).name));
             summary += exhibitMap.get(end) + " - " + zooGraph.zooShortestPath.getPathWeight(begin, end) + " ft \n";
+            if(exhibitMap.get(end).isGroup() && path.getLength()-1 == i){
+                rote.append(getGroupMembers(end,groupAnimals));
+            }
             step++;
         }
         return rote.toString();

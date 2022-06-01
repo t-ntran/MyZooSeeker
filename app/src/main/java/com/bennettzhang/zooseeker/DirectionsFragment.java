@@ -111,7 +111,7 @@ public class DirectionsFragment extends Fragment {
             dir = new Direction();
             idList.add(Entrance_Exit);
             exhibitOrder = dir.getDirectionOrder(new HashSet<>(idList), Entrance_Exit, Entrance_Exit);
-            briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+            briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
             detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
 
             setDirections();
@@ -163,7 +163,7 @@ public class DirectionsFragment extends Fragment {
                         // continue with delete
                         Log.e("confirm button", "confirm button pressed");
                         exhibitOrder = dir.getReplan(index, exhibitOrder.get(newIndex), Entrance_Exit);
-                        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+                        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
                         detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
 
                         setDirections();
@@ -208,7 +208,8 @@ public class DirectionsFragment extends Fragment {
         briefDirection = getString(R.string.empty_plan);
 
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setDirectionData);
-
+        Coord c1 = new Coord(1.0,1.0);
+        Coord c2 = new Coord(1.0,1.0);
         List<Coord> route = Coords
                 .interpolate(Coords.ENTRANCE_EXIT_GATE, Coords.KOI_FISH, 20)
                 .collect(Collectors.toList());
@@ -239,7 +240,7 @@ public class DirectionsFragment extends Fragment {
         if (!reversed)
             index++;
 
-        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         reversed = false;
         popupDisplayed = false;
@@ -256,7 +257,7 @@ public class DirectionsFragment extends Fragment {
             index--;
 
 
-        briefDirection = dir.getBriefDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index));
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index),getGroupAnimals());
         detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index),getGroupAnimals());
         reversed = true;
         popupDisplayed = false;
@@ -276,7 +277,7 @@ public class DirectionsFragment extends Fragment {
         if (index + 3 == exhibitOrder.size())
             exhibitOrder.remove(exhibitOrder.size() - 1);
 
-        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+        briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         dir.exhibitOrder = exhibitOrder;
 
