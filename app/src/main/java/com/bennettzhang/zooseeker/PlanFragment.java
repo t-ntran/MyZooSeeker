@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
@@ -16,6 +17,7 @@ public class PlanFragment extends Fragment {
     private TextView summaryTextView;
     private ZooDataViewModel viewModel;
     private ZooDataAdapter adapter;
+    private Button clearButton;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -40,6 +42,8 @@ public class PlanFragment extends Fragment {
 
         viewModel.getZooData().observe(getViewLifecycleOwner(), this::setSummary);
 
+        clearButton = view.findViewById(R.id.clear_button);
+        clearButton.setOnClickListener((View view) -> viewModel.clearAll(AddExhibitFragment.exhibits));
 
         return view;
     }

@@ -20,9 +20,19 @@
     <TextView
         android:id="@+id/summary_text_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="463dp"
         android:text="Please go back and add exhibits to Plan"
         android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/clear_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/matcha"
+        android:text="@string/clear_all"
+        android:textAllCaps="true" />
 
 
 </LinearLayout>

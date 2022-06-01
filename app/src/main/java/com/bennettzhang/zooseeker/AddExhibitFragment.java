@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class AddExhibitFragment extends Fragment {
-    private static ArrayList<Exhibit> exhibits;
+    public static ArrayList<Exhibit> exhibits;
     private AutoCompleteAdapter autoCompleteAdapter;
     private View view;
     private InstantAutoComplete searchBox;
