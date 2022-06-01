@@ -6,7 +6,7 @@
         android:icon="@drawable/ic_search"/>
     <item
         android:id="@+id/plan"
-        android:title="@string/plan_title"
+        android:title="@string/summary_title"
         android:icon="@drawable/ic_list"/>
     <item
         android:id="@+id/directions"

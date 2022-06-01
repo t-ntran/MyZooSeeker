@@ -69,10 +69,11 @@ public class AddExhibitFragment extends Fragment {
 
         ArrayList<Exhibit> planList = new ArrayList<>();
         for (int i = 0; i < vertexInfoList.size(); i++) {
-            if (vertexInfoList.get(i).planned)
-                planList.add(vertexInfoList.get(i));
+            Exhibit exhibit = vertexInfoList.get(i);
+            if (exhibit.planned) {
+                planList.add(exhibit);
+            }
         }
-
         textView.setText(getString(R.string.num_exhibits_planned, planList.size()));
         adapter.setZooData(planList);
     }

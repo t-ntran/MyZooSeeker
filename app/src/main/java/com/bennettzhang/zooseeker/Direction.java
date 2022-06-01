@@ -1,6 +1,10 @@
 package com.bennettzhang.zooseeker;
 
+import android.content.Context;
 import android.util.Log;
+
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.common.collect.ImmutableSet;
 
@@ -89,7 +93,7 @@ public class Direction {
         if((plannedOrder.size() == 2))
             return "Please go back and add exhibits to Plan";
 
-        summary.append(ZooData.getVertexList().get(plannedOrder.get(0)).name + "\n");
+        //summary.append(ZooData.getVertexList().get(plannedOrder.get(0)).name + "\n");
 
         for (int i = 1; i < plannedOrder.size() -1; i++) {
             String name = ZooData.getVertexList().get(plannedOrder.get(i)).name;
@@ -99,7 +103,7 @@ public class Direction {
             summary.append(weight + "ft \n");
         }
 
-        summary.append(ZooData.getVertexList().get(plannedOrder.get(plannedOrder.size() -1)).name);
+        //summary.append(ZooData.getVertexList().get(plannedOrder.get(plannedOrder.size() -1)).name);
         return summary.toString();
     }
 
@@ -109,7 +113,7 @@ public class Direction {
      * @param sink
      * @return
      */
-    public String getDetailedDirection(String source, String sink) {
+    public String getDetailedDirection(String source, String sink,List<String> groupAnimals) {
         int step = 1; // step tracker
 
         Map<String, Exhibit> vertexList = ZooData.getVertexList();
@@ -127,11 +131,38 @@ public class Direction {
 
             rote.append(printDirection(path.getEdgeList().get(i), graph.zooGraph.getEdgeWeight(path.getEdgeList().get(i)), step, vertexList.get(begin).name, vertexList.get(end).name));
             summary += vertexList.get(end) + " - " + graph.zooShortestPath.getPathWeight(end, begin) + " ft \n";
-            step++;
+            if(vertexList.get(end).isGroup()){
+                rote.append(getGroupMembers(end,groupAnimals));
+            }
         }
+        step++;
         return rote.toString();
     }
 
+    private String getGroupMembers(String groupName,List<String> groupAnimals) {
+        List<String> animals = new ArrayList<String>();
+        Map<String,Exhibit> vertexList = ZooData.getVertexList();
+
+        for (Exhibit animal : vertexList.values()) {
+            if (animal.hasGroup()) {
+                if (animal.groupId.equals(groupName)){
+                    animals.add(animal.name);
+                }
+            }
+        }
+        String groupMembers = "Find ";
+        if(animals.size() > 2) {
+            for (int j = 0; j < animals.size() - 1; j++) {
+                groupMembers += animals.get(j) + ", ";
+            }
+            groupMembers += "and " + animals.get(animals.size() - 1) + " inside.\n";
+        } else if(animals.size() == 2) {
+            groupMembers += animals.get(0) + " and " + animals.get(1) + " inside. \n";
+        } else {
+            groupMembers += animals.get(0) + " inside.\n";
+        }
+        return groupMembers;
+    }
 
     public String getBriefDirection(String source, String sink) {
         Map<String, Exhibit> exhibitMap = ZooData.getVertexList();

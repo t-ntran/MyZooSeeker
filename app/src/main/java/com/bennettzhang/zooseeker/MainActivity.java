@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
                 fragmentManager.beginTransaction()
                         .replace(R.id.container, planFragment)
                         .commit();
-                setTitle(R.string.plan_title);
+                setTitle(R.string.summary_title);
                 directionToggle.setVisibility(View.GONE);
                 return true;
             } else if (id == R.id.directions) {

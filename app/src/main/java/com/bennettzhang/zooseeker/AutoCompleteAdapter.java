@@ -20,6 +20,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import static android.graphics.Typeface.BOLD;
@@ -60,7 +61,11 @@ public class AutoCompleteAdapter extends ArrayAdapter<String> {
 
     @Override
     public String getItem(int position) {
-        return filteredExhibits.get(position).vertexInfo.name;
+        Exhibit exhibit = filteredExhibits.get(position).vertexInfo;
+        if(exhibit.hasGroup()){
+            return exhibit.name + " (" + Objects.requireNonNull(ZooData.getVertexList().get(exhibit.groupId)).name + ")";
+        }
+        return exhibit.name;
     }
 
     @Override

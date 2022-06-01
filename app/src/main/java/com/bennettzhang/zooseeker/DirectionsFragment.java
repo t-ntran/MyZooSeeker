@@ -1,10 +1,13 @@
 package com.bennettzhang.zooseeker;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.SharedPreferences;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.text.Spannable;
@@ -48,14 +51,13 @@ public class DirectionsFragment extends Fragment {
     private Button back;
     private Button skip;
     private boolean popupDisplayed = false;
-    private int index = 0;
+    private int index;
     private String Entrance_Exit;
     private List<String> exhibitOrder = new ArrayList<>();
     private Direction dir = new Direction();
     private boolean reversed = false;
     private boolean useLocationServices;
     private String[] visitArr;
-
     private LocationModel model;
 
     @Override
@@ -64,10 +66,14 @@ public class DirectionsFragment extends Fragment {
 
         Activity activity = getActivity();
 
+
         if (activity != null)
             useLocationServices = activity.getIntent().getBooleanExtra(EXTRA_USE_LOCATION_SERVICE, false);
 
         model = new LocationModel(getActivity().getApplication());
+
+        SharedPreferences prefs = getContext().getSharedPreferences("index_value", MODE_PRIVATE);
+        index = prefs.getInt("index_value", 0);
 
         // If GPS is enabled, then update the model from the Location service.
         if (useLocationServices) {
@@ -106,9 +112,15 @@ public class DirectionsFragment extends Fragment {
             idList.add(Entrance_Exit);
             exhibitOrder = dir.getDirectionOrder(new HashSet<>(idList), Entrance_Exit, Entrance_Exit);
             briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
-            detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+            detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
 
             setDirections();
+        }
+        else{
+            index = 0;
+            SharedPreferences.Editor editor = getContext().getSharedPreferences("index_value", MODE_PRIVATE).edit();
+            editor.putInt("index_value", index);
+            editor.apply();
         }
 
         coordList = dir.getExhibitCoord();
@@ -131,6 +143,16 @@ public class DirectionsFragment extends Fragment {
         }
     }
 
+    private List<String> getGroupAnimals(){
+        List<String> groupAnimals = new ArrayList<String>();
+        for(Exhibit exhibit : planList){
+            if(exhibit.hasGroup()){
+                groupAnimals.add(exhibit.id);
+            }
+        }
+        return groupAnimals;
+    }
+
     public void showReplanPopup(int newIndex) {
         if (!popupDisplayed) {
             popupDisplayed = true;
@@ -142,7 +164,7 @@ public class DirectionsFragment extends Fragment {
                         Log.e("confirm button", "confirm button pressed");
                         exhibitOrder = dir.getReplan(index, exhibitOrder.get(newIndex), Entrance_Exit);
                         briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
-                        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+                        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
 
                         setDirections();
                         Log.e("confirm button end", "reached the end of confirm button");
@@ -169,6 +191,10 @@ public class DirectionsFragment extends Fragment {
         }
 
         directionTextView.setText(spannable, TextView.BufferType.SPANNABLE);
+
+        SharedPreferences.Editor editor = getContext().getSharedPreferences("index_value", MODE_PRIVATE).edit();
+        editor.putInt("index_value", index);
+        editor.apply();
     }
 
     @SuppressLint("MissingPermission")
@@ -206,31 +232,36 @@ public class DirectionsFragment extends Fragment {
     }
 
     private void onNextClicked(View view) {
-        if (index == exhibitOrder.size() - 2 && !reversed || planList.isEmpty())
+        if (index == exhibitOrder.size() - 2 && !reversed || planList.isEmpty()) {
             return;
+        }
 
         if (!reversed)
             index++;
 
         briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
-        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         reversed = false;
         popupDisplayed = false;
         setDirections();
     }
 
     private void onBackClicked(View view) {
-        if (index == 0 && reversed || planList.isEmpty())
+        if (index == 0 && reversed || planList.isEmpty()) {
+            index = 0;
             return;
+        }
 
         if (reversed)
             index--;
 
+
         briefDirection = dir.getBriefDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index));
-        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index + 1), exhibitOrder.get(index),getGroupAnimals());
         reversed = true;
         popupDisplayed = false;
         setDirections();
+
     }
 
     //Must update Database (planned boolean)
@@ -246,12 +277,14 @@ public class DirectionsFragment extends Fragment {
             exhibitOrder.remove(exhibitOrder.size() - 1);
 
         briefDirection = dir.getBriefDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
-        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1));
+        detailedDirection = dir.getDetailedDirection(exhibitOrder.get(index), exhibitOrder.get(index + 1),getGroupAnimals());
         dir.exhibitOrder = exhibitOrder;
 
         viewModel.removePlanned(skippedExhibit);
 
         setDirections();
+
+
     }
 
     private double getDistance(Coord c1, Coord c2) {
