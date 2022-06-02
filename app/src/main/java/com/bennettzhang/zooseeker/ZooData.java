@@ -21,6 +21,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * ZooData class contain the core of the zoo information
+ * <p>
+ * ZooData contains these information:
+ * <ul>
+ * <li>Trail (Edge)
+ * <li>Exhibit (Vertex)
+ * <li>Zoo (Graph)
+ * </ul>
+ */
 public class ZooData {
     private static Map<String, Exhibit> exhibitMap;
     private static Map<String, Trail> trailMap;
@@ -28,6 +38,11 @@ public class ZooData {
     private static Zoo zooGraph;
 
 
+    /**
+     * Initialize the zooData by reading the Trail, Exhibit and Zoo json file
+     *
+     * @param context the current state of the application
+     */
     public static void initZooData(Context context) {
         exhibitMap = loadVertexInfoJSON(context, "exhibit_info.json");
         trailMap = loadEdgeInfoJSON(context, "trail_info.json");
@@ -35,6 +50,13 @@ public class ZooData {
         zooGraph = new Zoo(loadZooGraphJSON(context, "zoo_graph.json"));
     }
 
+    /**
+     * Helper method to read the exhibit json information
+     *
+     * @param context the current state of the application
+     * @param path    a string path of the json file
+     * @return a map of the exhibit where the key is the id and the value is the exhibit object
+     */
     @Nullable
     public static Map<String, Exhibit> loadVertexInfoJSON(@NonNull Context context, String path) {
         try {
@@ -54,6 +76,13 @@ public class ZooData {
         }
     }
 
+    /**
+     * Helper method to read the trail json information
+     *
+     * @param context the current state of the application
+     * @param path    a string path of the json file
+     * @return a map of the trail where the key is the id and the value is the trail object
+     */
     @Nullable
     public static Map<String, Trail> loadEdgeInfoJSON(@NonNull Context context, String path) {
         try {
@@ -74,6 +103,14 @@ public class ZooData {
         }
     }
 
+    /**
+     * Helper method to read the zoo graph json information
+     *
+     * @param context the current state of the application
+     * @param path    a string path of the json file
+     * @return a map of the exhibit where the key is the id
+     * and the value is the trail weight (distance) object
+     */
     @Nullable
     public static Graph<String, IdentifiedWeightedEdge> loadZooGraphJSON(
             @NonNull Context context,
@@ -108,15 +145,30 @@ public class ZooData {
         }
     }
 
-
+    /**
+     * Getter method to get the current exhibitMap object
+     *
+     * @return a map of the exhibit where the key is the id and the value is the exhibit object
+     */
     static Map<String, Exhibit> getVertexList() {
         return exhibitMap;
     }
 
+    /**
+     * Getter method to get the current trailMap object
+     *
+     * @return a map of the trail where the key is the id and the value is the trail object
+     */
     static Map<String, Trail> getEdgeMap() {
         return trailMap;
     }
-
+    
+    /**
+     * Getter method to get the current zooGraph object
+     *
+     * @return a map of the exhibit where the key is the id
+     * and the value is the trail weight (distance) object
+     */
     static Zoo getGraph() {
         return zooGraph;
     }
