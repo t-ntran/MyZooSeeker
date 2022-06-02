@@ -17,6 +17,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Direction class for displaying the direction of the exhibit
+ */
 public class Direction {
 
     String summary = "Summary of Route: \n";
@@ -72,6 +75,12 @@ public class Direction {
 
     }
 
+    /**
+     * A method of displaying the summary of the direction
+     *
+     * @param exhibits list of exhibit to be visit
+     * @return the summary of the exhibit information
+     */
     public String getSummary(List<Exhibit> exhibits) {
         List<String> plan = new ArrayList<>();
 
@@ -108,10 +117,12 @@ public class Direction {
     }
 
     /**
+     * Helper method to display all the direction og the exhibit visiting infromation
      *
-     * @param source
-     * @param sink
-     * @return
+     * @param source the start of the exhibit (vertex) to be visit
+     * @param sink the goal of the exhibit (vertex) to be visit
+     * @param groupAnimals
+     * @return a string of direction of the visiting order
      */
     public String getDetailedDirection(String source, String sink,List<String> groupAnimals) {
         int step = 1; // step tracker
@@ -123,7 +134,7 @@ public class Direction {
 
         StringBuilder rote = new StringBuilder();
 
-
+        // Looping the Vertex in pair
         List<String> visitOrder = path.getVertexList();
         for (int i = 0; i < path.getLength(); i++) {
             String begin = visitOrder.get(i);
@@ -131,6 +142,7 @@ public class Direction {
 
             rote.append(printDirection(path.getEdgeList().get(i), graph.zooGraph.getEdgeWeight(path.getEdgeList().get(i)), step, vertexList.get(begin).name, vertexList.get(end).name));
             summary += vertexList.get(end) + " - " + graph.zooShortestPath.getPathWeight(end, begin) + " ft \n";
+            // if the end vertex is a group exhibit
             if(vertexList.get(end).isGroup() && i == path.getLength()-1){
                 rote.append(getGroupMembers(end,groupAnimals));
             }
@@ -163,7 +175,16 @@ public class Direction {
         }
         return groupMembers;
     }
-
+    
+    /**
+     * Helper method to display all the direction og the exhibit visiting information
+     * Brief direction will combine all the continuous street name into one step
+     *
+     * @param source the start of the exhibit (vertex) to be visit
+     * @param sink the goal of the exhibit (vertex) to be visit
+     * @param groupAnimals
+     * @return a string of brief direction of the visiting order
+     */
     public String getBriefDirection(String source, String sink,List<String> groupAnimals) {
         Map<String, Exhibit> exhibitMap = ZooData.getVertexList();
         Map<String, Trail> trailMap = ZooData.getEdgeMap();
@@ -175,13 +196,15 @@ public class Direction {
 
         StringBuilder rote = new StringBuilder();
 
+        // Looping the Vertex in pair
         List<String> visitOrder = path.getVertexList();
-
         for (int i = 0; i < path.getLength(); i++) {
             String begin = visitOrder.get(i);
             String end = visitOrder.get(i + 1);
 
+            // Continue looking for the next end to check if the street name are the same
             while (i < path.getLength()- 1) {
+                // If the street name does not match the previous one
                 if (!trailMap.get(path.getEdgeList().get(i).getId()).street
                         .equals(trailMap.get(path.getEdgeList().get(i + 1).getId()).street)) {
                     break;
@@ -192,6 +215,7 @@ public class Direction {
 
             rote.append(printDirection(path.getEdgeList().get(i), zooGraph.zooShortestPath.getPathWeight(begin, end), step, exhibitMap.get(begin).name, exhibitMap.get(end).name));
             summary += exhibitMap.get(end) + " - " + zooGraph.zooShortestPath.getPathWeight(begin, end) + " ft \n";
+            // if the end vertex is a group exhibit
             if(exhibitMap.get(end).isGroup() && path.getLength()-1 == i){
                 rote.append(getGroupMembers(end,groupAnimals));
             }
@@ -199,7 +223,17 @@ public class Direction {
         }
         return rote.toString();
     }
-
+    
+    /**
+     * Helper method to pint the direction of the start and goal exhibit
+     *
+     * @param p the edge information between the start and the goal exhibit
+     * @param weightEdge distance of the edge
+     * @param step a counter of the direction
+     * @param beginName the start of the exhibit
+     * @param endName the goal of the exhibit
+     * @return a string formatted direction information
+     */
     public String printDirection(IdentifiedWeightedEdge p, double weightEdge, int step, String beginName,
                                  String endName) {
         Map<String, Trail> trailMap = ZooData.getEdgeMap();
