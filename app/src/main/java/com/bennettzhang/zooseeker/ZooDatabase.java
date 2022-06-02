@@ -26,7 +26,13 @@ import java.util.concurrent.Executors;
 @Database(entities = {Exhibit.class}, version = 1, exportSchema = false)
 abstract class ZooDatabase extends RoomDatabase {
     private static ZooDatabase singleton;
-
+    
+     /**
+     * Create a database call zoo.db for this application
+     *
+     * @param context the current state of the application
+     * @return the database of the Zoo
+     */
     @NonNull
     private static ZooDatabase makeDatabase(Context context) {
         return Room.databaseBuilder(context, ZooDatabase.class, "zoo.db")
@@ -45,7 +51,14 @@ abstract class ZooDatabase extends RoomDatabase {
                 })
                 .build();
     }
-
+    
+     /**
+     * A static instance method to create and ensure it is a singleton object.
+     * If the object already exist, it will return the current object rather then create a new one.
+     *
+     * @param context the current state of the application
+     * @return the database of the zoo
+     */
     static synchronized ZooDatabase getSingleton(Context context) {
         if (singleton == null) {
             singleton = ZooDatabase.makeDatabase(context);
